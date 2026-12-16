@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   ScrollView,
@@ -9,10 +9,11 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Meal, useHealth } from '@/context/HealthContext';
+import { Meal, ThemeTokens, useHealth } from '@/context/HealthContext';
 
 export default function MealsScreen() {
   const { data, theme, addMeal, updateMeal, deleteMeal, todayStr } = useHealth();
+  const styles = useMemo(() => makeStyles(theme), [theme]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Meal | null>(null);
   const [name, setName] = useState('');
@@ -173,67 +174,69 @@ export default function MealsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#050507' },
-  content: { padding: 16, gap: 12 },
-  summaryCard: {
-    backgroundColor: '#0d1117',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#161b22',
-  },
-  summaryTitle: { fontSize: 13, color: '#94a3b8' },
-  summaryValue: { fontSize: 22, fontWeight: '700', color: '#f8fafc', marginVertical: 4 },
-  macrosRow: { flexDirection: 'row', marginTop: 10 },
-  macroBox: { flex: 1, alignItems: 'center' },
-  macroVal: { fontSize: 16, fontWeight: '700', color: '#39ff14' },
-  macroLbl: { fontSize: 12, color: '#94a3b8' },
-  addBtn: {
-    flexDirection: 'row',
-    backgroundColor: '#39ff14',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  addBtnText: { color: '#050507', fontWeight: '700', fontSize: 15 },
-  mealCard: {
-    backgroundColor: '#0d1117',
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#161b22',
-    gap: 6,
-  },
-  mealHeader: { flexDirection: 'row', alignItems: 'center' },
-  mealName: { fontSize: 15, fontWeight: '700', color: '#f8fafc' },
-  mealCalories: { fontSize: 13, fontWeight: '600', color: '#39ff14' },
-  iconRow: { flexDirection: 'row', gap: 12 },
-  mealDesc: { fontSize: 13, color: '#94a3b8' },
-  mealMacros: { fontSize: 12, color: '#cbd5e1' },
-  modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
-  modalCard: {
-    backgroundColor: '#0d1117',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#161b22',
-    gap: 10,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
-  input: { backgroundColor: '#161b22', color: '#f8fafc', borderRadius: 8, padding: 10 },
-  row: { flexDirection: 'row', gap: 8 },
-  half: { flex: 1 },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
-  cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
-  cancelText: { color: '#94a3b8', fontWeight: '600' },
-  saveBtn: {
-    backgroundColor: '#39ff14',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-  },
-  saveText: { color: '#050507', fontWeight: '700' },
-});
+function makeStyles(theme: ThemeTokens) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.bg },
+    content: { padding: 16, gap: 12 },
+    summaryCard: {
+      backgroundColor: theme.card,
+      borderRadius: 12,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    summaryTitle: { fontSize: 13, color: theme.muted },
+    summaryValue: { fontSize: 22, fontWeight: '700', color: theme.text, marginVertical: 4 },
+    macrosRow: { flexDirection: 'row', marginTop: 10 },
+    macroBox: { flex: 1, alignItems: 'center' },
+    macroVal: { fontSize: 16, fontWeight: '700', color: theme.accent },
+    macroLbl: { fontSize: 12, color: theme.muted },
+    addBtn: {
+      flexDirection: 'row',
+      backgroundColor: theme.accent,
+      borderRadius: 10,
+      padding: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+    },
+    addBtnText: { color: theme.accentText, fontWeight: '700', fontSize: 15 },
+    mealCard: {
+      backgroundColor: theme.card,
+      borderRadius: 12,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: 6,
+    },
+    mealHeader: { flexDirection: 'row', alignItems: 'center' },
+    mealName: { fontSize: 15, fontWeight: '700', color: theme.text },
+    mealCalories: { fontSize: 13, fontWeight: '600', color: theme.accent },
+    iconRow: { flexDirection: 'row', gap: 12 },
+    mealDesc: { fontSize: 13, color: theme.muted },
+    mealMacros: { fontSize: 12, color: theme.muted },
+    modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
+    modalCard: {
+      backgroundColor: theme.card,
+      borderRadius: 14,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: 10,
+    },
+    modalTitle: { fontSize: 18, fontWeight: '700', color: theme.text },
+    input: { backgroundColor: theme.inputBg, color: theme.text, borderRadius: 8, padding: 10 },
+    row: { flexDirection: 'row', gap: 8 },
+    half: { flex: 1 },
+    modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
+    cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
+    cancelText: { color: theme.muted, fontWeight: '600' },
+    saveBtn: {
+      backgroundColor: theme.accent,
+      paddingVertical: 10,
+      paddingHorizontal: 18,
+      borderRadius: 8,
+    },
+    saveText: { color: theme.accentText, fontWeight: '700' },
+  });
+}
