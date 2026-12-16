@@ -255,7 +255,7 @@ export default function WorkoutsScreen() {
               setTplManagerOpen(true);
             }}
           >
-            <Ionicons name="settings-outline" size={18} color="#f8fafc" />
+            <Ionicons name="settings-outline" size={18} color={theme.text} />
             <Text style={styles.tplBtnText}>Tipos de Treino</Text>
           </TouchableOpacity>
         </View>
@@ -310,7 +310,7 @@ export default function WorkoutsScreen() {
               style={styles.addExBtn}
               onPress={() => openNewExercise(session.id)}
             >
-              <Ionicons name="add" size={18} color="#39ff14" />
+              <Ionicons name="add" size={18} color={theme.accent} />
               <Text style={styles.addExText}>Adicionar Exercício</Text>
             </TouchableOpacity>
           </View>
