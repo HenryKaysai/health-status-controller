@@ -146,7 +146,7 @@ export default function DashboardScreen() {
       <BarChart
         title={`Calorias (${period})`}
         items={calorieChartData}
-        color="#10b981"
+        color="#39ff14"
         unit=""
       />
 
@@ -154,7 +154,7 @@ export default function DashboardScreen() {
         <BarChart
           title="Evolução de Peso (kg)"
           items={weightChartData}
-          color="#38bdf8"
+          color="#00f5d4"
           unit="kg"
         />
       ) : null}
@@ -163,60 +163,60 @@ export default function DashboardScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1, backgroundColor: '#050507' },
   content: { padding: 16, gap: 14 },
-  heading: { fontSize: 22, fontWeight: '700', color: '#f8fafc' },
+  heading: { fontSize: 24, fontWeight: '800', color: '#f8fafc', letterSpacing: 0.3 },
   periodRow: { flexDirection: 'row', gap: 8 },
   periodBtn: {
     flex: 1,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: '#0f172a',
+    paddingVertical: 9,
+    borderRadius: 10,
+    backgroundColor: '#0d1117',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#1b2420',
   },
-  periodBtnActive: { backgroundColor: '#10b981', borderColor: '#10b981' },
-  periodText: { color: '#94a3b8', fontWeight: '600', fontSize: 13 },
-  periodTextActive: { color: '#020617' },
+  periodBtnActive: { backgroundColor: '#39ff14', borderColor: '#39ff14' },
+  periodText: { color: '#8b949e', fontWeight: '700', fontSize: 13 },
+  periodTextActive: { color: '#050507' },
   card: {
-    backgroundColor: '#0f172a',
-    borderRadius: 12,
+    backgroundColor: '#0d1117',
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#1b2420',
   },
-  cardTitle: { fontSize: 15, fontWeight: '600', color: '#cbd5e1', marginBottom: 12 },
+  cardTitle: { fontSize: 15, fontWeight: '700', color: '#e2e8f0', marginBottom: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   stat: { alignItems: 'center', flex: 1 },
-  statValue: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
-  statLabel: { fontSize: 11, color: '#94a3b8', marginTop: 4, textAlign: 'center' },
+  statValue: { fontSize: 18, fontWeight: '800', color: '#39ff14' },
+  statLabel: { fontSize: 11, color: '#8b949e', marginTop: 4, textAlign: 'center' },
   chartRow: { flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 8 },
   barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
-  barValue: { fontSize: 10, color: '#94a3b8', marginBottom: 4 },
+  barValue: { fontSize: 10, color: '#8b949e', marginBottom: 4 },
   barTrack: {
     width: '70%',
     height: 85,
-    backgroundColor: '#1e293b',
-    borderRadius: 6,
+    backgroundColor: '#161b22',
+    borderRadius: 8,
     justifyContent: 'flex-end',
     overflow: 'hidden',
   },
-  barFill: { width: '100%', borderRadius: 6 },
+  barFill: { width: '100%', borderRadius: 8 },
   barLabel: { fontSize: 11, color: '#cbd5e1', marginTop: 4 },
   input: {
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     color: '#f8fafc',
-    borderRadius: 8,
+    borderRadius: 10,
     padding: 10,
     marginBottom: 10,
   },
   button: {
-    backgroundColor: '#10b981',
-    borderRadius: 8,
+    backgroundColor: '#39ff14',
+    borderRadius: 10,
     padding: 12,
     alignItems: 'center',
   },
-  buttonText: { color: '#020617', fontWeight: '700' },
-  statusText: { color: '#94a3b8', fontSize: 12, marginTop: 8, textAlign: 'center' },
+  buttonText: { color: '#050507', fontWeight: '800' },
+  statusText: { color: '#8b949e', fontSize: 12, marginTop: 8, textAlign: 'center' },
 });
