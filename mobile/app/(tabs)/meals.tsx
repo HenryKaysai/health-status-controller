@@ -12,7 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Meal, useHealth } from '@/context/HealthContext';
 
 export default function MealsScreen() {
-  const { data, addMeal, updateMeal, deleteMeal, todayStr } = useHealth();
+  const { data, themeMode, addMeal, updateMeal, deleteMeal, todayStr } = useHealth();
+  const isDark = themeMode === 'dark';
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Meal | null>(null);
   const [name, setName] = useState('');
@@ -70,9 +71,14 @@ export default function MealsScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.summaryCard}>
+        <View
+          style={[
+            styles.summaryCard,
+            !isDark && { backgroundColor: '#ffffff', borderColor: '#cbd5e1' },
+          ]}
+        >
           <Text style={styles.summaryTitle}>Consumo de Hoje</Text>
           <Text style={styles.summaryValue}>
             {totalCalories} / {data.profile.dailyCalorieGoal} kcal

@@ -12,7 +12,8 @@ import { useHealth } from '@/context/HealthContext';
 const AMOUNTS = [200, 350, 500];
 
 export default function WaterScreen() {
-  const { data, addWater, deleteWater, getWaterGoalMl, todayStr } = useHealth();
+  const { data, themeMode, addWater, deleteWater, getWaterGoalMl, todayStr } = useHealth();
+  const isDark = themeMode === 'dark';
   const today = todayStr();
   const waterGoal = getWaterGoalMl();
   const todayLogs = data.waterLogs.filter((w) => w.date === today);
@@ -20,9 +21,19 @@ export default function WaterScreen() {
   const progress = Math.min(100, Math.round((totalMl / waterGoal) * 100));
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Hidratação de Hoje</Text>
+    <ScrollView
+      style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}
+      contentContainerStyle={styles.content}
+    >
+      <View
+        style={[
+          styles.card,
+          !isDark && { backgroundColor: '#ffffff', borderColor: '#cbd5e1' },
+        ]}
+      >
+        <Text style={[styles.title, !isDark && { color: '#0f172a' }]}>
+          Hidratação de Hoje
+        </Text>
         <Text style={styles.value}>
           {totalMl} / {waterGoal} ml ({progress}%)
         </Text>

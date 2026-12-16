@@ -53,8 +53,9 @@ function BarChart({
 }
 
 export default function DashboardScreen() {
-  const { data, getWaterGoalMl, getBmi, todayStr } = useHealth();
+  const { data, themeMode, getWaterGoalMl, getBmi, todayStr } = useHealth();
   const [period, setPeriod] = useState<Period>('Diário');
+  const isDark = themeMode === 'dark';
 
   const today = todayStr();
   const todayMeals = data.meals.filter((m) => m.date === today);
@@ -100,8 +101,13 @@ export default function DashboardScreen() {
   }));
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.heading}>Olá, {data.profile.name}</Text>
+    <ScrollView
+      style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}
+      contentContainerStyle={styles.content}
+    >
+      <Text style={[styles.heading, !isDark && { color: '#0f172a' }]}>
+        Olá, {data.profile.name}
+      </Text>
 
       <View style={styles.periodRow}>
         {(['Diário', 'Semanal', 'Mensal'] as Period[]).map((p) => (

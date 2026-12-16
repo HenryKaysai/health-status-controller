@@ -16,6 +16,7 @@ const DAYS = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábad
 export default function WorkoutsScreen() {
   const {
     data,
+    themeMode,
     addWorkoutTemplate,
     updateWorkoutTemplate,
     deleteWorkoutTemplate,
@@ -217,8 +218,10 @@ export default function WorkoutsScreen() {
     data.workoutTemplates.find((t) => t.id === selectedTemplateId)?.name ??
     'Selecione um tipo de treino';
 
+  const isDark = themeMode === 'dark';
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysRow}>
           {DAYS.map((day) => (
