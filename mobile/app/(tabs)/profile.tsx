@@ -19,6 +19,7 @@ function getBmiLabel(bmi: number) {
 export default function ProfileScreen() {
   const {
     data,
+    theme,
     themeMode,
     toggleTheme,
     updateProfile,

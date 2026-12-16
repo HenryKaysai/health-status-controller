@@ -53,7 +53,7 @@ function BarChart({
 }
 
 export default function DashboardScreen() {
-  const { data, themeMode, getWaterGoalMl, getBmi, todayStr } = useHealth();
+  const { data, theme, themeMode, getWaterGoalMl, getBmi, todayStr } = useHealth();
   const [period, setPeriod] = useState<Period>('Diário');
   const isDark = themeMode === 'dark';
 
@@ -113,18 +113,28 @@ export default function DashboardScreen() {
         {(['Diário', 'Semanal', 'Mensal'] as Period[]).map((p) => (
           <TouchableOpacity
             key={p}
-            style={[styles.periodBtn, period === p && styles.periodBtnActive]}
+            style={[
+              styles.periodBtn,
+              { backgroundColor: theme.card, borderColor: theme.border },
+              period === p && { backgroundColor: theme.accent, borderColor: theme.accent },
+            ]}
             onPress={() => setPeriod(p)}
           >
-            <Text style={[styles.periodText, period === p && styles.periodTextActive]}>
+            <Text
+              style={[
+                styles.periodText,
+                { color: theme.muted },
+                period === p && { color: theme.accentText },
+              ]}
+            >
               {p}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Resumo de Hoje</Text>
+      <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>Resumo de Hoje</Text>
         <View style={styles.row}>
           <View style={styles.stat}>
             <Text style={styles.statValue}>{remainingCalories}</Text>
