@@ -103,10 +103,10 @@ export default function DashboardScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}
+      style={styles.container}
       contentContainerStyle={styles.content}
     >
-      <Text style={[styles.heading, !isDark && { color: '#0f172a' }]}>
+      <Text style={styles.heading}>
         Olá, {data.profile.name}
       </Text>
 
