@@ -64,9 +64,23 @@ export interface HealthData {
   weightHistory: WeightLog[];
 }
 
+export interface ThemeTokens {
+  bg: string;
+  card: string;
+  border: string;
+  inputBg: string;
+  text: string;
+  muted: string;
+  accent: string;
+  accentText: string;
+  water: string;
+  waterBtn: string;
+}
+
 interface HealthContextValue {
   data: HealthData;
   themeMode: 'dark' | 'light';
+  theme: ThemeTokens;
   toggleTheme: () => void;
   syncUrl: string;
   setSyncUrl: (url: string) => void;
@@ -180,6 +194,33 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [syncUrl, setSyncUrl] = useState('http://192.168.1.100:3333');
 
   const toggleTheme = () => setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+
+  const theme: ThemeTokens =
+    themeMode === 'dark'
+      ? {
+          bg: '#050507',
+          card: '#0d1117',
+          border: '#1b2420',
+          inputBg: '#161b22',
+          text: '#f8fafc',
+          muted: '#8b949e',
+          accent: '#39ff14',
+          accentText: '#050507',
+          water: '#00d4ff',
+          waterBtn: '#0099ff',
+        }
+      : {
+          bg: '#f1f5f9',
+          card: '#ffffff',
+          border: '#cbd5e1',
+          inputBg: '#e2e8f0',
+          text: '#0f172a',
+          muted: '#475569',
+          accent: '#16a34a',
+          accentText: '#ffffff',
+          water: '#0284c7',
+          waterBtn: '#0ea5e9',
+        };
 
   const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -445,6 +486,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       value={{
         data,
         themeMode,
+        theme,
         toggleTheme,
         syncUrl,
         setSyncUrl,
