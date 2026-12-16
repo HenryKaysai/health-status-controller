@@ -475,37 +475,47 @@ export default function WorkoutsScreen() {
             </ScrollView>
           ) : (
             <ScrollView contentContainerStyle={styles.content}>
+              <Text style={styles.fieldLabel}>Nome do Exercício</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Nome do exercício"
+                placeholder="Ex: Puxada Frontal"
                 placeholderTextColor="#64748b"
                 value={tplExName}
                 onChangeText={setTplExName}
               />
               <View style={styles.row}>
-                <TextInput
-                  style={[styles.input, styles.half]}
-                  placeholder="Séries"
-                  placeholderTextColor="#64748b"
-                  keyboardType="numeric"
-                  value={tplExSets}
-                  onChangeText={setTplExSets}
-                />
-                <TextInput
-                  style={[styles.input, styles.half]}
-                  placeholder="Reps (10-12)"
-                  placeholderTextColor="#64748b"
-                  value={tplExReps}
-                  onChangeText={setTplExReps}
-                />
-                <TextInput
-                  style={[styles.input, styles.half]}
-                  placeholder="Peso (kg)"
-                  placeholderTextColor="#64748b"
-                  keyboardType="numeric"
-                  value={tplExWeight}
-                  onChangeText={setTplExWeight}
-                />
+                <View style={styles.half}>
+                  <Text style={styles.fieldLabel}>Séries</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="4"
+                    placeholderTextColor="#64748b"
+                    keyboardType="numeric"
+                    value={tplExSets}
+                    onChangeText={setTplExSets}
+                  />
+                </View>
+                <View style={styles.half}>
+                  <Text style={styles.fieldLabel}>Repetições</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="10-12"
+                    placeholderTextColor="#64748b"
+                    value={tplExReps}
+                    onChangeText={setTplExReps}
+                  />
+                </View>
+                <View style={styles.half}>
+                  <Text style={styles.fieldLabel}>Peso (kg)</Text>
+                  <TextInput
+                    style={styles.input}
+                    placeholder="40"
+                    placeholderTextColor="#64748b"
+                    keyboardType="numeric"
+                    value={tplExWeight}
+                    onChangeText={setTplExWeight}
+                  />
+                </View>
               </View>
               <TouchableOpacity style={styles.saveBtn} onPress={addExToTemplate}>
                 <Text style={[styles.saveText, { textAlign: 'center' }]}>
@@ -524,6 +534,7 @@ export default function WorkoutsScreen() {
             <Text style={styles.modalTitle}>
               {editingEx ? 'Editar Exercício' : 'Novo Exercício'}
             </Text>
+            <Text style={styles.fieldLabel}>Nome do Exercício</Text>
             <TextInput
               style={styles.input}
               placeholder="Nome do exercício"
@@ -532,39 +543,51 @@ export default function WorkoutsScreen() {
               onChangeText={setExName}
             />
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Séries"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={exSets}
-                onChangeText={setExSets}
-              />
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Reps (ex: 10-12)"
-                placeholderTextColor="#64748b"
-                value={exReps}
-                onChangeText={setExReps}
-              />
+              <View style={styles.half}>
+                <Text style={styles.fieldLabel}>Séries</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Séries"
+                  placeholderTextColor="#64748b"
+                  keyboardType="numeric"
+                  value={exSets}
+                  onChangeText={setExSets}
+                />
+              </View>
+              <View style={styles.half}>
+                <Text style={styles.fieldLabel}>Repetições</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Reps (ex: 10-12)"
+                  placeholderTextColor="#64748b"
+                  value={exReps}
+                  onChangeText={setExReps}
+                />
+              </View>
             </View>
             <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Peso (kg)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={exWeight}
-                onChangeText={setExWeight}
-              />
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Calorias (kcal)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={exCalories}
-                onChangeText={setExCalories}
-              />
+              <View style={styles.half}>
+                <Text style={styles.fieldLabel}>Peso (kg)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Peso (kg)"
+                  placeholderTextColor="#64748b"
+                  keyboardType="numeric"
+                  value={exWeight}
+                  onChangeText={setExWeight}
+                />
+              </View>
+              <View style={styles.half}>
+                <Text style={styles.fieldLabel}>Calorias (kcal)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Calorias (kcal)"
+                  placeholderTextColor="#64748b"
+                  keyboardType="numeric"
+                  value={exCalories}
+                  onChangeText={setExCalories}
+                />
+              </View>
             </View>
             <View style={styles.modalActions}>
               <TouchableOpacity
@@ -676,6 +699,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
+  fieldLabel: { fontSize: 12, color: '#94a3b8', marginBottom: 4, fontWeight: '600' },
   input: { backgroundColor: '#1e293b', color: '#f8fafc', borderRadius: 8, padding: 10 },
   row: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
