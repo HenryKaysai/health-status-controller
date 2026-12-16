@@ -12,8 +12,7 @@ import { useHealth } from '@/context/HealthContext';
 const AMOUNTS = [200, 350, 500];
 
 export default function WaterScreen() {
-  const { data, themeMode, addWater, deleteWater, getWaterGoalMl, todayStr } = useHealth();
-  const isDark = themeMode === 'dark';
+  const { data, theme, addWater, deleteWater, getWaterGoalMl, todayStr } = useHealth();
   const today = todayStr();
   const waterGoal = getWaterGoalMl();
   const todayLogs = data.waterLogs.filter((w) => w.date === today);
@@ -22,26 +21,26 @@ export default function WaterScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
       contentContainerStyle={styles.content}
     >
       <View
         style={[
           styles.card,
-          !isDark && { backgroundColor: '#ffffff', borderColor: '#cbd5e1' },
+          { backgroundColor: theme.card, borderColor: theme.border },
         ]}
       >
-        <Text style={[styles.title, !isDark && { color: '#0f172a' }]}>
+        <Text style={[styles.title, { color: theme.text }]}>
           Hidratação de Hoje
         </Text>
-        <Text style={styles.value}>
+        <Text style={[styles.value, { color: theme.water }]}>
           {totalMl} / {waterGoal} ml ({progress}%)
         </Text>
-        <Text style={styles.subtitle}>
+        <Text style={[styles.subtitle, { color: theme.muted }]}>
           Calculado com base no seu peso ({data.profile.weightKg}kg) e massa muscular ({data.profile.muscleMassKg}kg)
         </Text>
-        <View style={styles.progressBg}>
-          <View style={[styles.progressFill, { width: `${progress}%` }]} />
+        <View style={[styles.progressBg, { backgroundColor: theme.inputBg }]}>
+          <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: theme.water }]} />
         </View>
       </View>
 
@@ -49,7 +48,7 @@ export default function WaterScreen() {
         {AMOUNTS.map((ml) => (
           <TouchableOpacity
             key={ml}
-            style={styles.waterButton}
+            style={[styles.waterButton, { backgroundColor: theme.waterBtn }]}
             onPress={() => addWater(ml)}
           >
             <Text style={styles.waterButtonText}>+{ml} ml</Text>
@@ -57,8 +56,13 @@ export default function WaterScreen() {
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.title}>Histórico de Hoje</Text>
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: theme.card, borderColor: theme.border },
+        ]}
+      >
+        <Text style={[styles.title, { color: theme.text }]}>Histórico de Hoje</Text>
         {todayLogs.length === 0 ? (
           <Text style={styles.empty}>Nenhum registro ainda hoje.</Text>
         ) : (

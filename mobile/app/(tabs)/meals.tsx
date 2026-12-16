@@ -12,8 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Meal, useHealth } from '@/context/HealthContext';
 
 export default function MealsScreen() {
-  const { data, themeMode, addMeal, updateMeal, deleteMeal, todayStr } = useHealth();
-  const isDark = themeMode === 'dark';
+  const { data, theme, addMeal, updateMeal, deleteMeal, todayStr } = useHealth();
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Meal | null>(null);
   const [name, setName] = useState('');
@@ -71,16 +70,16 @@ export default function MealsScreen() {
   };
 
   return (
-    <View style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}>
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.content}>
         <View
           style={[
             styles.summaryCard,
-            !isDark && { backgroundColor: '#ffffff', borderColor: '#cbd5e1' },
+            { backgroundColor: theme.card, borderColor: theme.border },
           ]}
         >
-          <Text style={styles.summaryTitle}>Consumo de Hoje</Text>
-          <Text style={styles.summaryValue}>
+          <Text style={[styles.summaryTitle, { color: theme.muted }]}>Consumo de Hoje</Text>
+          <Text style={[styles.summaryValue, { color: theme.text }]}>
             {totalCalories} / {data.profile.dailyCalorieGoal} kcal
           </Text>
           <View style={styles.macrosRow}>
@@ -99,9 +98,12 @@ export default function MealsScreen() {
           </View>
         </View>
 
-        <TouchableOpacity style={styles.addBtn} onPress={openNew}>
-          <Ionicons name="add-circle" size={20} color="#050507" />
-          <Text style={styles.addBtnText}>Nova Refeição</Text>
+        <TouchableOpacity
+          style={[styles.addBtn, { backgroundColor: theme.accent }]}
+          onPress={openNew}
+        >
+          <Ionicons name="add-circle" size={20} color={theme.accentText} />
+          <Text style={[styles.addBtnText, { color: theme.accentText }]}>Nova Refeição</Text>
         </TouchableOpacity>
 
         {todayMeals.map((m) => (
