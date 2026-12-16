@@ -9,13 +9,17 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Exercise, useHealth, WorkoutSession } from '@/context/HealthContext';
+import { Exercise, useHealth, WorkoutSession, WorkoutTemplate } from '@/context/HealthContext';
 
 const DAYS = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 export default function WorkoutsScreen() {
   const {
     data,
+    addWorkoutTemplate,
+    updateWorkoutTemplate,
+    deleteWorkoutTemplate,
+    addWorkoutSessionFromTemplate,
     addWorkoutSession,
     updateWorkoutSession,
     deleteWorkoutSession,
@@ -27,11 +31,25 @@ export default function WorkoutsScreen() {
 
   const [selectedDay, setSelectedDay] = useState('Todos');
 
-  // Session modal state
+  // New/Edit Session modal
   const [sessionModal, setSessionModal] = useState(false);
   const [editingSession, setEditingSession] = useState<WorkoutSession | null>(null);
   const [sessionTitle, setSessionTitle] = useState('');
   const [sessionDay, setSessionDay] = useState('Segunda');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
+    data.workoutTemplates[0]?.id ?? ''
+  );
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  // Templates manager modal
+  const [tplManagerOpen, setTplManagerOpen] = useState(false);
+  const [editingTpl, setEditingTpl] = useState<WorkoutTemplate | null>(null);
+  const [tplName, setTplName] = useState('');
+  const [tplExName, setTplExName] = useState('');
+  const [tplExSets, setTplExSets] = useState('4');
+  const [tplExReps, setTplExReps] = useState('10-12');
+  const [tplExWeight, setTplExWeight] = useState('40');
+  const [tplExercises, setTplExercises] = useState<Omit<Exercise, 'id' | 'completed'>[]>([]);
 
   // Exercise modal state
   const [exModal, setExModal] = useState(false);
@@ -52,6 +70,8 @@ export default function WorkoutsScreen() {
     setEditingSession(null);
     setSessionTitle('');
     setSessionDay(selectedDay === 'Todos' ? 'Segunda' : selectedDay);
+    setSelectedTemplateId(data.workoutTemplates[0]?.id ?? '');
+    setDropdownOpen(false);
     setSessionModal(true);
   };
 
@@ -63,13 +83,56 @@ export default function WorkoutsScreen() {
   };
 
   const saveSession = () => {
-    if (!sessionTitle.trim()) return;
     if (editingSession) {
+      if (!sessionTitle.trim()) return;
       updateWorkoutSession(editingSession.id, sessionDay, sessionTitle.trim());
-    } else {
+    } else if (selectedTemplateId) {
+      addWorkoutSessionFromTemplate(sessionDay, selectedTemplateId);
+    } else if (sessionTitle.trim()) {
       addWorkoutSession(sessionDay, sessionTitle.trim());
     }
     setSessionModal(false);
+  };
+
+  const startNewTemplate = () => {
+    setEditingTpl(null);
+    setTplName('');
+    setTplExercises([]);
+  };
+
+  const startEditTemplate = (tpl: WorkoutTemplate) => {
+    setEditingTpl(tpl);
+    setTplName(tpl.name);
+    setTplExercises([...tpl.exercises]);
+  };
+
+  const addExToTemplate = () => {
+    if (!tplExName.trim()) return;
+    setTplExercises((prev) => [
+      ...prev,
+      {
+        name: tplExName.trim(),
+        sets: Number(tplExSets) || 3,
+        reps: tplExReps.trim() || '10-12',
+        weightKg: Number(tplExWeight) || 0,
+        estimatedCalories: 100,
+      },
+    ]);
+    setTplExName('');
+  };
+
+  const saveTemplate = () => {
+    if (!tplName.trim()) return;
+    if (editingTpl) {
+      updateWorkoutTemplate({
+        id: editingTpl.id,
+        name: tplName.trim(),
+        exercises: tplExercises,
+      });
+    } else {
+      addWorkoutTemplate({ name: tplName.trim(), exercises: tplExercises });
+    }
+    startNewTemplate();
   };
 
   const openNewExercise = (sessionId: string) => {
@@ -111,6 +174,10 @@ export default function WorkoutsScreen() {
     setExModal(false);
   };
 
+  const selectedTplName =
+    data.workoutTemplates.find((t) => t.id === selectedTemplateId)?.name ??
+    'Selecione um tipo de treino';
+
   return (
     <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -128,10 +195,22 @@ export default function WorkoutsScreen() {
           ))}
         </ScrollView>
 
-        <TouchableOpacity style={styles.addSessionBtn} onPress={openNewSession}>
-          <Ionicons name="add-circle" size={20} color="#020617" />
-          <Text style={styles.addSessionText}>Novo Treino no Dia</Text>
-        </TouchableOpacity>
+        <View style={styles.topActions}>
+          <TouchableOpacity style={styles.addSessionBtn} onPress={openNewSession}>
+            <Ionicons name="add-circle" size={18} color="#020617" />
+            <Text style={styles.addSessionText}>Novo Treino no Dia</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.tplBtn}
+            onPress={() => {
+              startNewTemplate();
+              setTplManagerOpen(true);
+            }}
+          >
+            <Ionicons name="settings-outline" size={18} color="#f8fafc" />
+            <Text style={styles.tplBtnText}>Tipos de Treino</Text>
+          </TouchableOpacity>
+        </View>
 
         {filtered.map((session) => (
           <View key={session.id} style={styles.sessionCard}>
@@ -151,10 +230,7 @@ export default function WorkoutsScreen() {
             </View>
 
             {session.exercises.map((ex) => (
-              <View
-                key={ex.id}
-                style={[styles.exRow, ex.completed && styles.exRowDone]}
-              >
+              <View key={ex.id} style={[styles.exRow, ex.completed && styles.exRowDone]}>
                 <TouchableOpacity
                   style={styles.exCheck}
                   onPress={() => toggleExercise(session.id, ex.id)}
@@ -193,20 +269,54 @@ export default function WorkoutsScreen() {
         ))}
       </ScrollView>
 
-      {/* Modal Treino */}
+      {/* Modal Novo/Editar Treino do Dia */}
       <Modal visible={sessionModal} transparent animationType="slide">
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>
-              {editingSession ? 'Editar Treino' : 'Novo Treino'}
+              {editingSession ? 'Editar Treino' : 'Adicionar Treino ao Dia'}
             </Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Nome do treino (ex: Treino A - Peito)"
-              placeholderTextColor="#64748b"
-              value={sessionTitle}
-              onChangeText={setSessionTitle}
-            />
+            {editingSession ? (
+              <TextInput
+                style={styles.input}
+                placeholder="Nome do treino"
+                placeholderTextColor="#64748b"
+                value={sessionTitle}
+                onChangeText={setSessionTitle}
+              />
+            ) : (
+              <View>
+                <TouchableOpacity
+                  style={styles.dropdownBtn}
+                  onPress={() => setDropdownOpen(!dropdownOpen)}
+                >
+                  <Text style={{ color: '#f8fafc' }}>{selectedTplName}</Text>
+                  <Ionicons
+                    name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
+                    size={18}
+                    color="#94a3b8"
+                  />
+                </TouchableOpacity>
+                {dropdownOpen ? (
+                  <View style={styles.dropdownList}>
+                    {data.workoutTemplates.map((tpl) => (
+                      <TouchableOpacity
+                        key={tpl.id}
+                        style={styles.dropdownItem}
+                        onPress={() => {
+                          setSelectedTemplateId(tpl.id);
+                          setDropdownOpen(false);
+                        }}
+                      >
+                        <Text style={{ color: '#f8fafc', fontWeight: '600' }}>
+                          {tpl.name} ({tpl.exercises.length} exerc.)
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            )}
             <TextInput
               style={styles.input}
               placeholder="Dia da semana (ex: Segunda)"
@@ -229,7 +339,88 @@ export default function WorkoutsScreen() {
         </View>
       </Modal>
 
-      {/* Modal Exercício */}
+      {/* Modal Gerenciar Tipos de Treino */}
+      <Modal visible={tplManagerOpen} transparent animationType="slide">
+        <View style={styles.modalBg}>
+          <ScrollView contentContainerStyle={styles.modalCard}>
+            <View style={styles.sessionHeader}>
+              <Text style={styles.modalTitle}>Configurar Tipos de Treino</Text>
+              <TouchableOpacity onPress={() => setTplManagerOpen(false)}>
+                <Ionicons name="close" size={22} color="#94a3b8" />
+              </TouchableOpacity>
+            </View>
+
+            {data.workoutTemplates.map((tpl) => (
+              <View key={tpl.id} style={styles.tplItem}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.exName}>{tpl.name}</Text>
+                  <Text style={styles.exMeta}>{tpl.exercises.length} exercícios</Text>
+                </View>
+                <View style={styles.iconRow}>
+                  <TouchableOpacity onPress={() => startEditTemplate(tpl)}>
+                    <Ionicons name="pencil" size={16} color="#94a3b8" />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => deleteWorkoutTemplate(tpl.id)}>
+                    <Ionicons name="trash" size={16} color="#ef4444" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+
+            <Text style={[styles.exName, { marginTop: 8 }]}>
+              {editingTpl ? `Editando: ${editingTpl.name}` : 'Novo Tipo de Treino'}
+            </Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Nome (ex: Costas)"
+              placeholderTextColor="#64748b"
+              value={tplName}
+              onChangeText={setTplName}
+            />
+            {tplExercises.map((e, i) => (
+              <Text key={`${e.name}-${i}`} style={styles.exMeta}>
+                • {e.name} ({e.sets}x{e.reps}, {e.weightKg}kg)
+              </Text>
+            ))}
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.input, { flex: 2 }]}
+                placeholder="Exercício"
+                placeholderTextColor="#64748b"
+                value={tplExName}
+                onChangeText={setTplExName}
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Séries"
+                placeholderTextColor="#64748b"
+                keyboardType="numeric"
+                value={tplExSets}
+                onChangeText={setTplExSets}
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Peso"
+                placeholderTextColor="#64748b"
+                keyboardType="numeric"
+                value={tplExWeight}
+                onChangeText={setTplExWeight}
+              />
+            </View>
+            <TouchableOpacity style={styles.addExBtn} onPress={addExToTemplate}>
+              <Ionicons name="add" size={16} color="#10b981" />
+              <Text style={styles.addExText}>Incluir Exercício no Tipo</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.saveBtn} onPress={saveTemplate}>
+              <Text style={[styles.saveText, { textAlign: 'center' }]}>
+                Salvar Tipo de Treino
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      </Modal>
+
+      {/* Modal Editar/Novo Exercício do Dia */}
       <Modal visible={exModal} transparent animationType="slide">
         <View style={styles.modalBg}>
           <View style={styles.modalCard}>
@@ -312,16 +503,28 @@ const styles = StyleSheet.create({
   dayChipActive: { backgroundColor: '#10b981', borderColor: '#10b981' },
   dayText: { color: '#94a3b8', fontWeight: '600' },
   dayTextActive: { color: '#020617' },
+  topActions: { flexDirection: 'row', gap: 8 },
   addSessionBtn: {
+    flex: 1,
     flexDirection: 'row',
     backgroundColor: '#10b981',
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: 6,
   },
-  addSessionText: { color: '#020617', fontWeight: '700', fontSize: 15 },
+  addSessionText: { color: '#020617', fontWeight: '700', fontSize: 13 },
+  tplBtn: {
+    flexDirection: 'row',
+    backgroundColor: '#1e293b',
+    borderRadius: 10,
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  tplBtnText: { color: '#f8fafc', fontWeight: '600', fontSize: 13 },
   sessionCard: {
     backgroundColor: '#0f172a',
     borderRadius: 12,
@@ -330,7 +533,7 @@ const styles = StyleSheet.create({
     borderColor: '#1e293b',
     gap: 10,
   },
-  sessionHeader: { flexDirection: 'row', alignItems: 'center' },
+  sessionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sessionDay: { fontSize: 12, color: '#10b981', fontWeight: '700' },
   sessionTitle: { fontSize: 17, color: '#f8fafc', fontWeight: '700' },
   iconRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
@@ -356,24 +559,42 @@ const styles = StyleSheet.create({
     borderTopColor: '#1e293b',
   },
   addExText: { color: '#10b981', fontWeight: '600', fontSize: 13 },
-  modalBg: {
-    flex: 1,
-    backgroundColor: '#000000aa',
-    justifyContent: 'center',
-    padding: 20,
-  },
+  modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
   modalCard: {
     backgroundColor: '#0f172a',
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
     borderColor: '#1e293b',
-    gap: 12,
+    gap: 10,
   },
   modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
   input: { backgroundColor: '#1e293b', color: '#f8fafc', borderRadius: 8, padding: 10 },
   row: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
+  dropdownBtn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    backgroundColor: '#1e293b',
+    borderRadius: 8,
+    padding: 12,
+  },
+  dropdownList: {
+    backgroundColor: '#1e293b',
+    borderRadius: 8,
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: '#334155',
+  },
+  dropdownItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#334155' },
+  tplItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#1e293b',
+    padding: 10,
+    borderRadius: 8,
+  },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
   cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
   cancelText: { color: '#94a3b8', fontWeight: '600' },

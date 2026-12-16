@@ -25,6 +25,12 @@ export interface WorkoutSession {
   exercises: Exercise[];
 }
 
+export interface WorkoutTemplate {
+  id: string;
+  name: string;
+  exercises: Omit<Exercise, 'id' | 'completed'>[];
+}
+
 export interface Meal {
   id: string;
   date: string;
@@ -51,6 +57,7 @@ export interface WeightLog {
 
 export interface HealthData {
   profile: UserProfile;
+  workoutTemplates: WorkoutTemplate[];
   workouts: WorkoutSession[];
   meals: Meal[];
   waterLogs: WaterLog[];
@@ -66,6 +73,10 @@ interface HealthContextValue {
   updateProfile: (profile: UserProfile) => void;
   getBmi: () => number;
   getWaterGoalMl: () => number;
+  addWorkoutTemplate: (tpl: Omit<WorkoutTemplate, 'id'>) => void;
+  updateWorkoutTemplate: (tpl: WorkoutTemplate) => void;
+  deleteWorkoutTemplate: (id: string) => void;
+  addWorkoutSessionFromTemplate: (dayOfWeek: string, templateId: string) => void;
   addWorkoutSession: (dayOfWeek: string, title: string) => void;
   updateWorkoutSession: (sessionId: string, dayOfWeek: string, title: string) => void;
   deleteWorkoutSession: (sessionId: string) => void;
@@ -89,6 +100,24 @@ const DEFAULT_DATA: HealthData = {
     muscleMassKg: 35,
     dailyCalorieGoal: 2400,
   },
+  workoutTemplates: [
+    {
+      id: 'tpl-1',
+      name: 'Costas',
+      exercises: [
+        { name: 'Puxada Frontal', sets: 4, reps: '10-12', weightKg: 50, estimatedCalories: 110 },
+        { name: 'Remada Curvada', sets: 4, reps: '8-10', weightKg: 60, estimatedCalories: 130 },
+      ],
+    },
+    {
+      id: 'tpl-2',
+      name: 'Peito & Tríceps',
+      exercises: [
+        { name: 'Supino Reto', sets: 4, reps: '10-12', weightKg: 60, estimatedCalories: 120 },
+        { name: 'Tríceps Corda', sets: 3, reps: '12-15', weightKg: 25, estimatedCalories: 80 },
+      ],
+    },
+  ],
   workouts: [
     {
       id: 'ws-1',
@@ -193,6 +222,56 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       ...data,
       profile,
       weightHistory: [...filteredHistory, { date: today, weightKg: profile.weightKg }],
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const addWorkoutTemplate = (tpl: Omit<WorkoutTemplate, 'id'>) => {
+    const next: HealthData = {
+      ...data,
+      workoutTemplates: [...data.workoutTemplates, { ...tpl, id: `tpl-${Date.now()}` }],
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const updateWorkoutTemplate = (tpl: WorkoutTemplate) => {
+    const next: HealthData = {
+      ...data,
+      workoutTemplates: data.workoutTemplates.map((t) => (t.id === tpl.id ? tpl : t)),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const deleteWorkoutTemplate = (id: string) => {
+    const next: HealthData = {
+      ...data,
+      workoutTemplates: data.workoutTemplates.filter((t) => t.id !== id),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const addWorkoutSessionFromTemplate = (dayOfWeek: string, templateId: string) => {
+    const tpl = data.workoutTemplates.find((t) => t.id === templateId);
+    if (!tpl) return;
+    const next: HealthData = {
+      ...data,
+      workouts: [
+        ...data.workouts,
+        {
+          id: `ws-${Date.now()}`,
+          dayOfWeek,
+          title: tpl.name,
+          exercises: tpl.exercises.map((ex, idx) => ({
+            ...ex,
+            id: `ex-${Date.now()}-${idx}`,
+            completed: false,
+          })),
+        },
+      ],
     };
     setData(next);
     void pushToServer(next);
@@ -367,6 +446,10 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         updateProfile,
         getBmi,
         getWaterGoalMl,
+        addWorkoutTemplate,
+        updateWorkoutTemplate,
+        deleteWorkoutTemplate,
+        addWorkoutSessionFromTemplate,
         addWorkoutSession,
         updateWorkoutSession,
         deleteWorkoutSession,
