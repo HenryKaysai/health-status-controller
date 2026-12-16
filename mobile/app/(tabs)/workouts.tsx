@@ -388,7 +388,15 @@ export default function WorkoutsScreen() {
       </Modal>
 
       {/* Modal Gerenciar Tipos de Treino (Navegação por Telas) */}
-      <Modal visible={tplManagerOpen} animationType="slide">
+      <Modal
+        visible={tplManagerOpen}
+        animationType="slide"
+        onRequestClose={() => {
+          if (tplScreen === 'exercise') setTplScreen('template');
+          else if (tplScreen === 'template') setTplScreen('list');
+          else setTplManagerOpen(false);
+        }}
+      >
         <View style={styles.fullModal}>
           <View style={styles.fullModalHeader}>
             {tplScreen !== 'list' ? (

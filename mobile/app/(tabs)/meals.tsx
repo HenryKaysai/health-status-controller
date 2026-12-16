@@ -84,16 +84,16 @@ export default function MealsScreen() {
           </Text>
           <View style={styles.macrosRow}>
             <View style={styles.macroBox}>
-              <Text style={styles.macroVal}>{totalProtein}g</Text>
-              <Text style={styles.macroLbl}>Proteína</Text>
+              <Text style={[styles.macroVal, { color: theme.accent }]}>{totalProtein}g</Text>
+              <Text style={[styles.macroLbl, { color: theme.muted }]}>Proteína</Text>
             </View>
             <View style={styles.macroBox}>
-              <Text style={styles.macroVal}>{totalCarbs}g</Text>
-              <Text style={styles.macroLbl}>Carbo</Text>
+              <Text style={[styles.macroVal, { color: theme.accent }]}>{totalCarbs}g</Text>
+              <Text style={[styles.macroLbl, { color: theme.muted }]}>Carbo</Text>
             </View>
             <View style={styles.macroBox}>
-              <Text style={styles.macroVal}>{totalFat}g</Text>
-              <Text style={styles.macroLbl}>Gordura</Text>
+              <Text style={[styles.macroVal, { color: theme.accent }]}>{totalFat}g</Text>
+              <Text style={[styles.macroLbl, { color: theme.muted }]}>Gordura</Text>
             </View>
           </View>
         </View>

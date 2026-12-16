@@ -86,8 +86,11 @@ export default function ProfileScreen() {
         <Text style={[styles.cardTitle, !isDark && { color: '#0f172a' }]}>
           Aparência do Aplicativo
         </Text>
-        <TouchableOpacity style={styles.button} onPress={toggleTheme}>
-          <Text style={styles.buttonText}>
+        <TouchableOpacity
+          style={[styles.button, { backgroundColor: theme.accent }]}
+          onPress={toggleTheme}
+        >
+          <Text style={[styles.buttonText, { color: theme.accentText }]}>
             {isDark ? 'Mudar para Tema Claro' : 'Mudar para Tema Dark (Verde Tóxico)'}
           </Text>
         </TouchableOpacity>
