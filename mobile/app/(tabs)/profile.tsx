@@ -1,0 +1,154 @@
+import React, { useState } from 'react';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { useHealth } from '@/context/HealthContext';
+
+function getBmiLabel(bmi: number) {
+  if (bmi < 18.5) return 'Abaixo do peso';
+  if (bmi < 25) return 'Peso normal';
+  if (bmi < 30) return 'Sobrepeso';
+  return 'Obesidade';
+}
+
+export default function ProfileScreen() {
+  const { data, updateProfile, getBmi, getWaterGoalMl } = useHealth();
+  const [name, setName] = useState(data.profile.name);
+  const [weightKg, setWeightKg] = useState(String(data.profile.weightKg));
+  const [heightCm, setHeightCm] = useState(String(data.profile.heightCm));
+  const [muscleMassKg, setMuscleMassKg] = useState(String(data.profile.muscleMassKg));
+  const [calorieGoal, setCalorieGoal] = useState(String(data.profile.dailyCalorieGoal));
+  const [savedMsg, setSavedMsg] = useState<string | null>(null);
+
+  const bmi = getBmi();
+  const waterGoal = getWaterGoalMl();
+
+  const handleSave = () => {
+    updateProfile({
+      name: name.trim() || 'Atleta',
+      weightKg: Number(weightKg) || data.profile.weightKg,
+      heightCm: Number(heightCm) || data.profile.heightCm,
+      muscleMassKg: Number(muscleMassKg) || data.profile.muscleMassKg,
+      dailyCalorieGoal: Number(calorieGoal) || data.profile.dailyCalorieGoal,
+    });
+    setSavedMsg('Perfil atualizado! Metas e IMC recalculados.');
+    setTimeout(() => setSavedMsg(null), 3000);
+  };
+
+  return (
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.metricsCard}>
+        <View style={styles.metricBox}>
+          <Text style={styles.metricValue}>{bmi}</Text>
+          <Text style={styles.metricLabel}>IMC ({getBmiLabel(bmi)})</Text>
+        </View>
+        <View style={styles.metricBox}>
+          <Text style={[styles.metricValue, { color: '#38bdf8' }]}>{waterGoal} ml</Text>
+          <Text style={styles.metricLabel}>Meta de Água Calculada</Text>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Dados Pessoais & Metas</Text>
+
+        <Text style={styles.label}>Nome</Text>
+        <TextInput style={styles.input} value={name} onChangeText={setName} />
+
+        <View style={styles.row}>
+          <View style={styles.half}>
+            <Text style={styles.label}>Peso (kg)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={weightKg}
+              onChangeText={setWeightKg}
+            />
+          </View>
+          <View style={styles.half}>
+            <Text style={styles.label}>Altura (cm)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={heightCm}
+              onChangeText={setHeightCm}
+            />
+          </View>
+        </View>
+
+        <View style={styles.row}>
+          <View style={styles.half}>
+            <Text style={styles.label}>Massa Muscular (kg)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={muscleMassKg}
+              onChangeText={setMuscleMassKg}
+            />
+          </View>
+          <View style={styles.half}>
+            <Text style={styles.label}>Meta Calorias (kcal)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={calorieGoal}
+              onChangeText={setCalorieGoal}
+            />
+          </View>
+        </View>
+
+        <TouchableOpacity style={styles.button} onPress={handleSave}>
+          <Text style={styles.buttonText}>Salvar Perfil</Text>
+        </TouchableOpacity>
+        {savedMsg ? <Text style={styles.saved}>{savedMsg}</Text> : null}
+      </View>
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#020617' },
+  content: { padding: 16, gap: 16 },
+  metricsCard: {
+    flexDirection: 'row',
+    backgroundColor: '#0f172a',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#1e293b',
+  },
+  metricBox: { flex: 1, alignItems: 'center' },
+  metricValue: { fontSize: 22, fontWeight: '700', color: '#10b981' },
+  metricLabel: { fontSize: 12, color: '#94a3b8', marginTop: 4, textAlign: 'center' },
+  card: {
+    backgroundColor: '#0f172a',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#1e293b',
+    gap: 10,
+  },
+  cardTitle: { fontSize: 16, fontWeight: '600', color: '#f8fafc', marginBottom: 4 },
+  label: { fontSize: 12, color: '#94a3b8', marginBottom: 4 },
+  input: {
+    backgroundColor: '#1e293b',
+    color: '#f8fafc',
+    borderRadius: 8,
+    padding: 10,
+  },
+  row: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+  button: {
+    backgroundColor: '#10b981',
+    borderRadius: 8,
+    padding: 12,
+    alignItems: 'center',
+    marginTop: 6,
+  },
+  buttonText: { color: '#020617', fontWeight: '700' },
+  saved: { color: '#10b981', fontSize: 12, textAlign: 'center', marginTop: 4 },
+});

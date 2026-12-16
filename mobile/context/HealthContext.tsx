@@ -1,13 +1,28 @@
 import React, { createContext, useContext, useState } from 'react';
 
-export interface Workout {
+export interface UserProfile {
+  name: string;
+  weightKg: number;
+  heightCm: number;
+  muscleMassKg: number;
+  dailyCalorieGoal: number;
+}
+
+export interface Exercise {
   id: string;
-  dayOfWeek: string;
   name: string;
   sets: number;
   reps: string;
-  completed: boolean;
+  weightKg: number;
   estimatedCalories: number;
+  completed: boolean;
+}
+
+export interface WorkoutSession {
+  id: string;
+  dayOfWeek: string;
+  title: string;
+  exercises: Exercise[];
 }
 
 export interface Meal {
@@ -16,6 +31,9 @@ export interface Meal {
   name: string;
   description: string;
   calories: number | null;
+  proteinG: number | null;
+  carbsG: number | null;
+  fatG: number | null;
   time: string;
 }
 
@@ -26,14 +44,17 @@ export interface WaterLog {
   time: string;
 }
 
+export interface WeightLog {
+  date: string;
+  weightKg: number;
+}
+
 export interface HealthData {
-  goals: {
-    dailyCalorieGoal: number;
-    dailyWaterGoalMl: number;
-  };
-  workouts: Workout[];
+  profile: UserProfile;
+  workouts: WorkoutSession[];
   meals: Meal[];
   waterLogs: WaterLog[];
+  weightHistory: WeightLog[];
 }
 
 interface HealthContextValue {
@@ -42,49 +63,82 @@ interface HealthContextValue {
   setSyncUrl: (url: string) => void;
   syncWithServer: () => Promise<void>;
   pushToServer: (nextData?: HealthData) => Promise<void>;
-  toggleWorkout: (id: string) => void;
-  addWorkout: (w: Omit<Workout, 'id' | 'completed'>) => void;
-  addMeal: (name: string, description: string) => void;
+  updateProfile: (profile: UserProfile) => void;
+  getBmi: () => number;
+  getWaterGoalMl: () => number;
+  addWorkoutSession: (dayOfWeek: string, title: string) => void;
+  updateWorkoutSession: (sessionId: string, dayOfWeek: string, title: string) => void;
+  deleteWorkoutSession: (sessionId: string) => void;
+  addExercise: (sessionId: string, ex: Omit<Exercise, 'id' | 'completed'>) => void;
+  updateExercise: (sessionId: string, ex: Exercise) => void;
+  deleteExercise: (sessionId: string, exerciseId: string) => void;
+  toggleExercise: (sessionId: string, exerciseId: string) => void;
+  addMeal: (meal: Omit<Meal, 'id' | 'date' | 'time'>) => void;
+  updateMeal: (meal: Meal) => void;
+  deleteMeal: (mealId: string) => void;
   addWater: (amountMl: number) => void;
+  deleteWater: (id: string) => void;
   todayStr: () => string;
 }
 
 const DEFAULT_DATA: HealthData = {
-  goals: {
-    dailyCalorieGoal: 2200,
-    dailyWaterGoalMl: 2500,
+  profile: {
+    name: 'Atleta',
+    weightKg: 78,
+    heightCm: 175,
+    muscleMassKg: 35,
+    dailyCalorieGoal: 2400,
   },
   workouts: [
     {
-      id: 'w-1',
+      id: 'ws-1',
       dayOfWeek: 'Segunda',
-      name: 'Supino Reto',
-      sets: 4,
-      reps: '10-12',
-      completed: false,
-      estimatedCalories: 120,
+      title: 'Treino A - Peito & Tríceps',
+      exercises: [
+        {
+          id: 'ex-1',
+          name: 'Supino Reto',
+          sets: 4,
+          reps: '10-12',
+          weightKg: 60,
+          estimatedCalories: 120,
+          completed: false,
+        },
+        {
+          id: 'ex-2',
+          name: 'Tríceps Corda',
+          sets: 3,
+          reps: '12-15',
+          weightKg: 25,
+          estimatedCalories: 80,
+          completed: false,
+        },
+      ],
     },
     {
-      id: 'w-2',
-      dayOfWeek: 'Segunda',
-      name: 'Tríceps Corda',
-      sets: 3,
-      reps: '12-15',
-      completed: false,
-      estimatedCalories: 80,
-    },
-    {
-      id: 'w-3',
+      id: 'ws-2',
       dayOfWeek: 'Quarta',
-      name: 'Agachamento Livre',
-      sets: 4,
-      reps: '8-10',
-      completed: false,
-      estimatedCalories: 180,
+      title: 'Treino B - Pernas',
+      exercises: [
+        {
+          id: 'ex-3',
+          name: 'Agachamento Livre',
+          sets: 4,
+          reps: '8-10',
+          weightKg: 80,
+          estimatedCalories: 180,
+          completed: false,
+        },
+      ],
     },
   ],
   meals: [],
   waterLogs: [],
+  weightHistory: [
+    { date: '2026-12-10', weightKg: 79.2 },
+    { date: '2026-12-13', weightKg: 78.6 },
+    { date: '2026-12-16', weightKg: 78.0 },
+  ],
 };
 
 const HealthContext = createContext<HealthContextValue | null>(null);
@@ -103,7 +157,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         body: JSON.stringify(nextData),
       });
     } catch {
-      // Offline-first: keep local state even if PC sync server is unreachable
+      // Offline-first
     }
   };
 
@@ -119,44 +173,157 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const toggleWorkout = (id: string) => {
+  const getBmi = () => {
+    const h = data.profile.heightCm / 100;
+    if (h <= 0) return 0;
+    return Number((data.profile.weightKg / (h * h)).toFixed(1));
+  };
+
+  const getWaterGoalMl = () => {
+    // 35ml/kg base + 10ml per kg of muscle mass above 30kg
+    const base = data.profile.weightKg * 35;
+    const muscleBonus = Math.max(0, data.profile.muscleMassKg - 30) * 15;
+    return Math.round((base + muscleBonus) / 50) * 50;
+  };
+
+  const updateProfile = (profile: UserProfile) => {
+    const today = todayStr();
+    const filteredHistory = data.weightHistory.filter((w) => w.date !== today);
     const next: HealthData = {
       ...data,
-      workouts: data.workouts.map((w) =>
-        w.id === id ? { ...w, completed: !w.completed } : w
+      profile,
+      weightHistory: [...filteredHistory, { date: today, weightKg: profile.weightKg }],
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const addWorkoutSession = (dayOfWeek: string, title: string) => {
+    const next: HealthData = {
+      ...data,
+      workouts: [
+        ...data.workouts,
+        { id: `ws-${Date.now()}`, dayOfWeek, title, exercises: [] },
+      ],
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const updateWorkoutSession = (sessionId: string, dayOfWeek: string, title: string) => {
+    const next: HealthData = {
+      ...data,
+      workouts: data.workouts.map((s) =>
+        s.id === sessionId ? { ...s, dayOfWeek, title } : s
       ),
     };
     setData(next);
     void pushToServer(next);
   };
 
-  const addWorkout = (w: Omit<Workout, 'id' | 'completed'>) => {
+  const deleteWorkoutSession = (sessionId: string) => {
     const next: HealthData = {
       ...data,
-      workouts: [
-        ...data.workouts,
-        { ...w, id: `w-${Date.now()}`, completed: false },
-      ],
+      workouts: data.workouts.filter((s) => s.id !== sessionId),
     };
     setData(next);
     void pushToServer(next);
   };
 
-  const addMeal = (name: string, description: string) => {
+  const addExercise = (sessionId: string, ex: Omit<Exercise, 'id' | 'completed'>) => {
+    const next: HealthData = {
+      ...data,
+      workouts: data.workouts.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              exercises: [
+                ...s.exercises,
+                { ...ex, id: `ex-${Date.now()}`, completed: false },
+              ],
+            }
+          : s
+      ),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const updateExercise = (sessionId: string, ex: Exercise) => {
+    const next: HealthData = {
+      ...data,
+      workouts: data.workouts.map((s) =>
+        s.id === sessionId
+          ? { ...s, exercises: s.exercises.map((e) => (e.id === ex.id ? ex : e)) }
+          : s
+      ),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const deleteExercise = (sessionId: string, exerciseId: string) => {
+    const next: HealthData = {
+      ...data,
+      workouts: data.workouts.map((s) =>
+        s.id === sessionId
+          ? { ...s, exercises: s.exercises.filter((e) => e.id !== exerciseId) }
+          : s
+      ),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const toggleExercise = (sessionId: string, exerciseId: string) => {
+    const next: HealthData = {
+      ...data,
+      workouts: data.workouts.map((s) =>
+        s.id === sessionId
+          ? {
+              ...s,
+              exercises: s.exercises.map((e) =>
+                e.id === exerciseId ? { ...e, completed: !e.completed } : e
+              ),
+            }
+          : s
+      ),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const addMeal = (meal: Omit<Meal, 'id' | 'date' | 'time'>) => {
     const now = new Date();
     const next: HealthData = {
       ...data,
       meals: [
         ...data.meals,
         {
+          ...meal,
           id: `m-${Date.now()}`,
           date: todayStr(),
-          name,
-          description,
-          calories: null, // Claude Duet calcula via MCP
           time: now.toTimeString().slice(0, 5),
         },
       ],
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const updateMeal = (meal: Meal) => {
+    const next: HealthData = {
+      ...data,
+      meals: data.meals.map((m) => (m.id === meal.id ? meal : m)),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
+  const deleteMeal = (mealId: string) => {
+    const next: HealthData = {
+      ...data,
+      meals: data.meals.filter((m) => m.id !== mealId),
     };
     setData(next);
     void pushToServer(next);
@@ -180,6 +347,15 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     void pushToServer(next);
   };
 
+  const deleteWater = (id: string) => {
+    const next: HealthData = {
+      ...data,
+      waterLogs: data.waterLogs.filter((w) => w.id !== id),
+    };
+    setData(next);
+    void pushToServer(next);
+  };
+
   return (
     <HealthContext.Provider
       value={{
@@ -188,10 +364,21 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         setSyncUrl,
         syncWithServer,
         pushToServer,
-        toggleWorkout,
-        addWorkout,
+        updateProfile,
+        getBmi,
+        getWaterGoalMl,
+        addWorkoutSession,
+        updateWorkoutSession,
+        deleteWorkoutSession,
+        addExercise,
+        updateExercise,
+        deleteExercise,
+        toggleExercise,
         addMeal,
+        updateMeal,
+        deleteMeal,
         addWater,
+        deleteWater,
         todayStr,
       }}
     >

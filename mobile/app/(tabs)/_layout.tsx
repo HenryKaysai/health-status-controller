@@ -1,16 +1,13 @@
 import React from 'react';
-import { Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-
-function TabIcon({ emoji }: { emoji: string }) {
-  return <Text style={{ fontSize: 18 }}>{emoji}</Text>;
-}
 
 export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: '#10b981',
+        tabBarInactiveTintColor: '#64748b',
         headerStyle: { backgroundColor: '#0f172a' },
         headerTintColor: '#f8fafc',
         tabBarStyle: { backgroundColor: '#0f172a', borderTopColor: '#1e293b' },
@@ -20,28 +17,45 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Resumo',
-          tabBarIcon: () => <TabIcon emoji="📊" />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="stats-chart" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="workouts"
         options={{
           title: 'Treinos',
-          tabBarIcon: () => <TabIcon emoji="🏋️" />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="barbell" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="meals"
         options={{
           title: 'Refeições',
-          tabBarIcon: () => <TabIcon emoji="🍽️" />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="restaurant" size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
         name="water"
         options={{
           title: 'Água',
-          tabBarIcon: () => <TabIcon emoji="💧" />,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="water" size={size} color={color} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Perfil',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person" size={size} color={color} />
+          ),
         }}
       />
     </Tabs>

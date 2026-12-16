@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -7,107 +8,291 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useHealth } from '@/context/HealthContext';
+import { Ionicons } from '@expo/vector-icons';
+import { Exercise, useHealth, WorkoutSession } from '@/context/HealthContext';
 
-const DAYS = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const DAYS = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 export default function WorkoutsScreen() {
-  const { data, toggleWorkout, addWorkout } = useHealth();
+  const {
+    data,
+    addWorkoutSession,
+    updateWorkoutSession,
+    deleteWorkoutSession,
+    addExercise,
+    updateExercise,
+    deleteExercise,
+    toggleExercise,
+  } = useHealth();
+
   const [selectedDay, setSelectedDay] = useState('Todos');
-  const [name, setName] = useState('');
-  const [dayOfWeek, setDayOfWeek] = useState('Segunda');
-  const [sets, setSets] = useState('3');
-  const [reps, setReps] = useState('10-12');
+
+  // Session modal state
+  const [sessionModal, setSessionModal] = useState(false);
+  const [editingSession, setEditingSession] = useState<WorkoutSession | null>(null);
+  const [sessionTitle, setSessionTitle] = useState('');
+  const [sessionDay, setSessionDay] = useState('Segunda');
+
+  // Exercise modal state
+  const [exModal, setExModal] = useState(false);
+  const [targetSessionId, setTargetSessionId] = useState<string | null>(null);
+  const [editingEx, setEditingEx] = useState<Exercise | null>(null);
+  const [exName, setExName] = useState('');
+  const [exSets, setExSets] = useState('4');
+  const [exReps, setExReps] = useState('10-12');
+  const [exWeight, setExWeight] = useState('20');
+  const [exCalories, setExCalories] = useState('100');
 
   const filtered =
     selectedDay === 'Todos'
       ? data.workouts
       : data.workouts.filter((w) => w.dayOfWeek === selectedDay);
 
-  const handleAdd = () => {
-    if (!name.trim()) return;
-    addWorkout({
-      dayOfWeek,
-      name: name.trim(),
-      sets: Number(sets) || 3,
-      reps: reps.trim() || '10-12',
-      estimatedCalories: 0,
-    });
-    setName('');
+  const openNewSession = () => {
+    setEditingSession(null);
+    setSessionTitle('');
+    setSessionDay(selectedDay === 'Todos' ? 'Segunda' : selectedDay);
+    setSessionModal(true);
+  };
+
+  const openEditSession = (s: WorkoutSession) => {
+    setEditingSession(s);
+    setSessionTitle(s.title);
+    setSessionDay(s.dayOfWeek);
+    setSessionModal(true);
+  };
+
+  const saveSession = () => {
+    if (!sessionTitle.trim()) return;
+    if (editingSession) {
+      updateWorkoutSession(editingSession.id, sessionDay, sessionTitle.trim());
+    } else {
+      addWorkoutSession(sessionDay, sessionTitle.trim());
+    }
+    setSessionModal(false);
+  };
+
+  const openNewExercise = (sessionId: string) => {
+    setTargetSessionId(sessionId);
+    setEditingEx(null);
+    setExName('');
+    setExSets('4');
+    setExReps('10-12');
+    setExWeight('20');
+    setExCalories('100');
+    setExModal(true);
+  };
+
+  const openEditExercise = (sessionId: string, ex: Exercise) => {
+    setTargetSessionId(sessionId);
+    setEditingEx(ex);
+    setExName(ex.name);
+    setExSets(String(ex.sets));
+    setExReps(ex.reps);
+    setExWeight(String(ex.weightKg));
+    setExCalories(String(ex.estimatedCalories));
+    setExModal(true);
+  };
+
+  const saveExercise = () => {
+    if (!targetSessionId || !exName.trim()) return;
+    const payload = {
+      name: exName.trim(),
+      sets: Number(exSets) || 3,
+      reps: exReps.trim() || '10-12',
+      weightKg: Number(exWeight) || 0,
+      estimatedCalories: Number(exCalories) || 0,
+    };
+    if (editingEx) {
+      updateExercise(targetSessionId, { ...editingEx, ...payload });
+    } else {
+      addExercise(targetSessionId, payload);
+    }
+    setExModal(false);
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysRow}>
-        {DAYS.map((day) => (
-          <TouchableOpacity
-            key={day}
-            style={[styles.dayChip, selectedDay === day && styles.dayChipActive]}
-            onPress={() => setSelectedDay(day)}
-          >
-            <Text style={[styles.dayText, selectedDay === day && styles.dayTextActive]}>
-              {day}
-            </Text>
-          </TouchableOpacity>
+    <View style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysRow}>
+          {DAYS.map((day) => (
+            <TouchableOpacity
+              key={day}
+              style={[styles.dayChip, selectedDay === day && styles.dayChipActive]}
+              onPress={() => setSelectedDay(day)}
+            >
+              <Text style={[styles.dayText, selectedDay === day && styles.dayTextActive]}>
+                {day}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+
+        <TouchableOpacity style={styles.addSessionBtn} onPress={openNewSession}>
+          <Ionicons name="add-circle" size={20} color="#020617" />
+          <Text style={styles.addSessionText}>Novo Treino no Dia</Text>
+        </TouchableOpacity>
+
+        {filtered.map((session) => (
+          <View key={session.id} style={styles.sessionCard}>
+            <View style={styles.sessionHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sessionDay}>{session.dayOfWeek}</Text>
+                <Text style={styles.sessionTitle}>{session.title}</Text>
+              </View>
+              <View style={styles.iconRow}>
+                <TouchableOpacity onPress={() => openEditSession(session)}>
+                  <Ionicons name="pencil" size={18} color="#94a3b8" />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => deleteWorkoutSession(session.id)}>
+                  <Ionicons name="trash" size={18} color="#ef4444" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {session.exercises.map((ex) => (
+              <View
+                key={ex.id}
+                style={[styles.exRow, ex.completed && styles.exRowDone]}
+              >
+                <TouchableOpacity
+                  style={styles.exCheck}
+                  onPress={() => toggleExercise(session.id, ex.id)}
+                >
+                  <Ionicons
+                    name={ex.completed ? 'checkbox' : 'square-outline'}
+                    size={22}
+                    color={ex.completed ? '#10b981' : '#64748b'}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.exName}>{ex.name}</Text>
+                    <Text style={styles.exMeta}>
+                      {ex.sets} séries x {ex.reps} • {ex.weightKg} kg • {ex.estimatedCalories} kcal
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+                <View style={styles.iconRow}>
+                  <TouchableOpacity onPress={() => openEditExercise(session.id, ex)}>
+                    <Ionicons name="pencil" size={16} color="#94a3b8" />
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => deleteExercise(session.id, ex.id)}>
+                    <Ionicons name="trash" size={16} color="#ef4444" />
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ))}
+
+            <TouchableOpacity
+              style={styles.addExBtn}
+              onPress={() => openNewExercise(session.id)}
+            >
+              <Ionicons name="add" size={18} color="#10b981" />
+              <Text style={styles.addExText}>Adicionar Exercício</Text>
+            </TouchableOpacity>
+          </View>
         ))}
       </ScrollView>
 
-      {filtered.map((w) => (
-        <TouchableOpacity
-          key={w.id}
-          style={[styles.workoutCard, w.completed && styles.workoutCompleted]}
-          onPress={() => toggleWorkout(w.id)}
-        >
-          <View style={styles.workoutInfo}>
-            <Text style={styles.workoutName}>
-              {w.completed ? '✓ ' : '○ '}
-              {w.name}
+      {/* Modal Treino */}
+      <Modal visible={sessionModal} transparent animationType="slide">
+        <View style={styles.modalBg}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>
+              {editingSession ? 'Editar Treino' : 'Novo Treino'}
             </Text>
-            <Text style={styles.workoutMeta}>
-              {w.dayOfWeek} • {w.sets} séries x {w.reps} reps • {w.estimatedCalories} kcal
-            </Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Nome do treino (ex: Treino A - Peito)"
+              placeholderTextColor="#64748b"
+              value={sessionTitle}
+              onChangeText={setSessionTitle}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Dia da semana (ex: Segunda)"
+              placeholderTextColor="#64748b"
+              value={sessionDay}
+              onChangeText={setSessionDay}
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.cancelBtn}
+                onPress={() => setSessionModal(false)}
+              >
+                <Text style={styles.cancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.saveBtn} onPress={saveSession}>
+                <Text style={styles.saveText}>Salvar</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-        </TouchableOpacity>
-      ))}
-
-      <View style={styles.formCard}>
-        <Text style={styles.formTitle}>Adicionar Treino</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Nome do exercício (ex: Remada Curvada)"
-          placeholderTextColor="#64748b"
-          value={name}
-          onChangeText={setName}
-        />
-        <View style={styles.row}>
-          <TextInput
-            style={[styles.input, styles.half]}
-            placeholder="Dia (ex: Segunda)"
-            placeholderTextColor="#64748b"
-            value={dayOfWeek}
-            onChangeText={setDayOfWeek}
-          />
-          <TextInput
-            style={[styles.input, styles.quarter]}
-            placeholder="Séries"
-            placeholderTextColor="#64748b"
-            keyboardType="numeric"
-            value={sets}
-            onChangeText={setSets}
-          />
-          <TextInput
-            style={[styles.input, styles.quarter]}
-            placeholder="Reps"
-            placeholderTextColor="#64748b"
-            value={reps}
-            onChangeText={setReps}
-          />
         </View>
-        <TouchableOpacity style={styles.button} onPress={handleAdd}>
-          <Text style={styles.buttonText}>Salvar Treino</Text>
-        </TouchableOpacity>
-      </View>
-    </ScrollView>
+      </Modal>
+
+      {/* Modal Exercício */}
+      <Modal visible={exModal} transparent animationType="slide">
+        <View style={styles.modalBg}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>
+              {editingEx ? 'Editar Exercício' : 'Novo Exercício'}
+            </Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Nome do exercício"
+              placeholderTextColor="#64748b"
+              value={exName}
+              onChangeText={setExName}
+            />
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.input, styles.half]}
+                placeholder="Séries"
+                placeholderTextColor="#64748b"
+                keyboardType="numeric"
+                value={exSets}
+                onChangeText={setExSets}
+              />
+              <TextInput
+                style={[styles.input, styles.half]}
+                placeholder="Reps (ex: 10-12)"
+                placeholderTextColor="#64748b"
+                value={exReps}
+                onChangeText={setExReps}
+              />
+            </View>
+            <View style={styles.row}>
+              <TextInput
+                style={[styles.input, styles.half]}
+                placeholder="Peso (kg)"
+                placeholderTextColor="#64748b"
+                keyboardType="numeric"
+                value={exWeight}
+                onChangeText={setExWeight}
+              />
+              <TextInput
+                style={[styles.input, styles.half]}
+                placeholder="Calorias (kcal)"
+                placeholderTextColor="#64748b"
+                keyboardType="numeric"
+                value={exCalories}
+                onChangeText={setExCalories}
+              />
+            </View>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={styles.cancelBtn}
+                onPress={() => setExModal(false)}
+              >
+                <Text style={styles.cancelText}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.saveBtn} onPress={saveExercise}>
+                <Text style={styles.saveText}>Salvar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
@@ -127,41 +312,76 @@ const styles = StyleSheet.create({
   dayChipActive: { backgroundColor: '#10b981', borderColor: '#10b981' },
   dayText: { color: '#94a3b8', fontWeight: '600' },
   dayTextActive: { color: '#020617' },
-  workoutCard: {
+  addSessionBtn: {
+    flexDirection: 'row',
+    backgroundColor: '#10b981',
+    borderRadius: 10,
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  addSessionText: { color: '#020617', fontWeight: '700', fontSize: 15 },
+  sessionCard: {
     backgroundColor: '#0f172a',
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
     borderColor: '#1e293b',
-  },
-  workoutCompleted: { borderColor: '#10b981', backgroundColor: '#064e3b33' },
-  workoutInfo: { gap: 4 },
-  workoutName: { fontSize: 16, fontWeight: '700', color: '#f8fafc' },
-  workoutMeta: { fontSize: 13, color: '#94a3b8' },
-  formCard: {
-    backgroundColor: '#0f172a',
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#1e293b',
-    marginTop: 8,
     gap: 10,
   },
-  formTitle: { fontSize: 16, fontWeight: '600', color: '#cbd5e1' },
-  input: {
+  sessionHeader: { flexDirection: 'row', alignItems: 'center' },
+  sessionDay: { fontSize: 12, color: '#10b981', fontWeight: '700' },
+  sessionTitle: { fontSize: 17, color: '#f8fafc', fontWeight: '700' },
+  iconRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  exRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     backgroundColor: '#1e293b',
-    color: '#f8fafc',
     borderRadius: 8,
     padding: 10,
+    gap: 8,
   },
-  row: { flexDirection: 'row', gap: 8 },
-  half: { flex: 2 },
-  quarter: { flex: 1 },
-  button: {
-    backgroundColor: '#10b981',
-    borderRadius: 8,
-    padding: 12,
+  exRowDone: { backgroundColor: '#064e3b55', borderColor: '#10b981', borderWidth: 1 },
+  exCheck: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  exName: { fontSize: 14, fontWeight: '600', color: '#f8fafc' },
+  exMeta: { fontSize: 12, color: '#94a3b8' },
+  addExBtn: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 8,
+    gap: 4,
+    borderTopWidth: 1,
+    borderTopColor: '#1e293b',
   },
-  buttonText: { color: '#020617', fontWeight: '700' },
+  addExText: { color: '#10b981', fontWeight: '600', fontSize: 13 },
+  modalBg: {
+    flex: 1,
+    backgroundColor: '#000000aa',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCard: {
+    backgroundColor: '#0f172a',
+    borderRadius: 14,
+    padding: 18,
+    borderWidth: 1,
+    borderColor: '#1e293b',
+    gap: 12,
+  },
+  modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
+  input: { backgroundColor: '#1e293b', color: '#f8fafc', borderRadius: 8, padding: 10 },
+  row: { flexDirection: 'row', gap: 8 },
+  half: { flex: 1 },
+  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
+  cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
+  cancelText: { color: '#94a3b8', fontWeight: '600' },
+  saveBtn: {
+    backgroundColor: '#10b981',
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 8,
+  },
+  saveText: { color: '#020617', fontWeight: '700' },
 });
