@@ -147,42 +147,6 @@ export default function MealsScreen() {
               value={description}
               onChangeText={setDescription}
             />
-            <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Calorias (opcional)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={calories}
-                onChangeText={setCalories}
-              />
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Proteína (g)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={protein}
-                onChangeText={setProtein}
-              />
-            </View>
-            <View style={styles.row}>
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Carboidrato (g)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={carbs}
-                onChangeText={setCarbs}
-              />
-              <TextInput
-                style={[styles.input, styles.half]}
-                placeholder="Gordura (g)"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={fat}
-                onChangeText={setFat}
-              />
-            </View>
             <View style={styles.modalActions}>
               <TouchableOpacity
                 style={styles.cancelBtn}
