@@ -66,6 +66,8 @@ export interface HealthData {
 
 interface HealthContextValue {
   data: HealthData;
+  themeMode: 'dark' | 'light';
+  toggleTheme: () => void;
   syncUrl: string;
   setSyncUrl: (url: string) => void;
   syncWithServer: () => Promise<void>;
@@ -174,7 +176,10 @@ const HealthContext = createContext<HealthContextValue | null>(null);
 
 export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<HealthData>(DEFAULT_DATA);
+  const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
   const [syncUrl, setSyncUrl] = useState('http://192.168.1.100:3333');
+
+  const toggleTheme = () => setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
 
   const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -439,6 +444,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     <HealthContext.Provider
       value={{
         data,
+        themeMode,
+        toggleTheme,
         syncUrl,
         setSyncUrl,
         syncWithServer,

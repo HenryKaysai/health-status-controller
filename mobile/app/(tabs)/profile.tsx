@@ -19,6 +19,8 @@ function getBmiLabel(bmi: number) {
 export default function ProfileScreen() {
   const {
     data,
+    themeMode,
+    toggleTheme,
     updateProfile,
     getBmi,
     getWaterGoalMl,
@@ -67,8 +69,28 @@ export default function ProfileScreen() {
     2
   );
 
+  const isDark = themeMode === 'dark';
+
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScrollView
+      style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}
+      contentContainerStyle={styles.content}
+    >
+      <View
+        style={[
+          styles.card,
+          !isDark && { backgroundColor: '#ffffff', borderColor: '#cbd5e1' },
+        ]}
+      >
+        <Text style={[styles.cardTitle, !isDark && { color: '#0f172a' }]}>
+          Aparência do Aplicativo
+        </Text>
+        <TouchableOpacity style={styles.button} onPress={toggleTheme}>
+          <Text style={styles.buttonText}>
+            {isDark ? 'Mudar para Tema Claro' : 'Mudar para Tema Dark (Verde Tóxico)'}
+          </Text>
+        </TouchableOpacity>
+      </View>
       <View style={styles.metricsCard}>
         <View style={styles.metricBox}>
           <Text style={styles.metricValue}>{bmi}</Text>

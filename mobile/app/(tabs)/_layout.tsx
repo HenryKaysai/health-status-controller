@@ -1,16 +1,27 @@
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useHealth } from '@/context/HealthContext';
 
 export default function TabLayout() {
+  const { themeMode } = useHealth();
+  const isDark = themeMode === 'dark';
+
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#39ff14',
-        tabBarInactiveTintColor: '#6b7280',
-        headerStyle: { backgroundColor: '#050507', borderBottomColor: '#1b2420', borderBottomWidth: 1 },
-        headerTintColor: '#f8fafc',
-        tabBarStyle: { backgroundColor: '#050507', borderTopColor: '#1b2420' },
+        tabBarActiveTintColor: isDark ? '#39ff14' : '#16a34a',
+        tabBarInactiveTintColor: isDark ? '#6b7280' : '#64748b',
+        headerStyle: {
+          backgroundColor: isDark ? '#050507' : '#ffffff',
+          borderBottomColor: isDark ? '#1b2420' : '#e2e8f0',
+          borderBottomWidth: 1,
+        },
+        headerTintColor: isDark ? '#f8fafc' : '#0f172a',
+        tabBarStyle: {
+          backgroundColor: isDark ? '#050507' : '#ffffff',
+          borderTopColor: isDark ? '#1b2420' : '#e2e8f0',
+        },
       }}
     >
       <Tabs.Screen
