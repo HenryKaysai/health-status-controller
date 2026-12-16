@@ -338,11 +338,11 @@ export default function WorkoutsScreen() {
                   style={styles.dropdownBtn}
                   onPress={() => setDropdownOpen(!dropdownOpen)}
                 >
-                  <Text style={{ color: '#f8fafc' }}>{selectedTplName}</Text>
+                  <Text style={{ color: theme.text }}>{selectedTplName}</Text>
                   <Ionicons
                     name={dropdownOpen ? 'chevron-up' : 'chevron-down'}
                     size={18}
-                    color="#94a3b8"
+                    color={theme.muted}
                   />
                 </TouchableOpacity>
                 {dropdownOpen ? (
@@ -356,7 +356,7 @@ export default function WorkoutsScreen() {
                           setDropdownOpen(false);
                         }}
                       >
-                        <Text style={{ color: '#f8fafc', fontWeight: '600' }}>
+                        <Text style={{ color: theme.text, fontWeight: '600' }}>
                           {tpl.name} ({tpl.exercises.length} exerc.)
                         </Text>
                       </TouchableOpacity>
@@ -405,7 +405,7 @@ export default function WorkoutsScreen() {
                   setTplScreen(tplScreen === 'exercise' ? 'template' : 'list')
                 }
               >
-                <Ionicons name="arrow-back" size={24} color="#f8fafc" />
+                <Ionicons name="arrow-back" size={24} color={theme.text} />
               </TouchableOpacity>
             ) : (
               <View style={{ width: 24 }} />
@@ -422,7 +422,7 @@ export default function WorkoutsScreen() {
                 : 'Novo Exercício'}
             </Text>
             <TouchableOpacity onPress={() => setTplManagerOpen(false)}>
-              <Ionicons name="close" size={26} color="#f8fafc" />
+              <Ionicons name="close" size={26} color={theme.text} />
             </TouchableOpacity>
           </View>
 
@@ -461,7 +461,7 @@ export default function WorkoutsScreen() {
                 onChangeText={setTplName}
               />
               <TouchableOpacity style={styles.addExBtn} onPress={openNewTplExercise}>
-                <Ionicons name="add" size={18} color="#39ff14" />
+                <Ionicons name="add" size={18} color={theme.accent} />
                 <Text style={styles.addExText}>Adicionar Exercício</Text>
               </TouchableOpacity>
               {tplExercises.map((e, i) => (
