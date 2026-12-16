@@ -154,7 +154,7 @@ export default function DashboardScreen() {
         <BarChart
           title="Evolução de Peso (kg)"
           items={weightChartData}
-          color="#00f5d4"
+          color="#00d4ff"
           unit="kg"
         />
       ) : null}

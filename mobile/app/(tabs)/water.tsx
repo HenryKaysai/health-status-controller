@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: { fontSize: 16, fontWeight: '600', color: '#cbd5e1' },
-  value: { fontSize: 22, fontWeight: '700', color: '#00f5d4' },
+  value: { fontSize: 22, fontWeight: '700', color: '#00d4ff' },
   subtitle: { fontSize: 12, color: '#64748b' },
   progressBg: {
     height: 12,
@@ -88,11 +88,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 4,
   },
-  progressFill: { height: '100%', backgroundColor: '#00f5d4' },
+  progressFill: { height: '100%', backgroundColor: '#00d4ff' },
   buttonsRow: { flexDirection: 'row', gap: 10 },
   waterButton: {
     flex: 1,
-    backgroundColor: '#00bfa5',
+    backgroundColor: '#0099ff',
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',
