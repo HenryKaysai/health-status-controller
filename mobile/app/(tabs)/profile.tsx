@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useHealth } from '@/context/HealthContext';
+import { ThemeTokens, useHealth } from '@/context/HealthContext';
 
 function getBmiLabel(bmi: number) {
   if (bmi < 18.5) return 'Abaixo do peso';
@@ -71,6 +71,7 @@ export default function ProfileScreen() {
   );
 
   const isDark = themeMode === 'dark';
+  const styles = useMemo(() => makeStyles(theme), [theme]);
 
   return (
     <ScrollView
@@ -194,45 +195,47 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#050507' },
-  content: { padding: 16, gap: 16 },
-  metricsCard: {
-    flexDirection: 'row',
-    backgroundColor: '#0d1117',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#39ff1444',
-  },
-  metricBox: { flex: 1, alignItems: 'center' },
-  metricValue: { fontSize: 22, fontWeight: '800', color: '#39ff14' },
-  metricLabel: { fontSize: 12, color: '#8b949e', marginTop: 4, textAlign: 'center' },
-  card: {
-    backgroundColor: '#0d1117',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#1b2420',
-    gap: 10,
-  },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#f8fafc', marginBottom: 4 },
-  label: { fontSize: 12, color: '#8b949e', marginBottom: 4 },
-  input: {
-    backgroundColor: '#161b22',
-    color: '#f8fafc',
-    borderRadius: 10,
-    padding: 10,
-  },
-  row: { flexDirection: 'row', gap: 10 },
-  half: { flex: 1 },
-  button: {
-    backgroundColor: '#39ff14',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  buttonText: { color: '#050507', fontWeight: '800' },
-  saved: { color: '#39ff14', fontSize: 12, textAlign: 'center', marginTop: 4 },
-});
+function makeStyles(theme: ThemeTokens) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.bg },
+    content: { padding: 16, gap: 16 },
+    metricsCard: {
+      flexDirection: 'row',
+      backgroundColor: theme.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    metricBox: { flex: 1, alignItems: 'center' },
+    metricValue: { fontSize: 22, fontWeight: '800', color: theme.accent },
+    metricLabel: { fontSize: 12, color: theme.muted, marginTop: 4, textAlign: 'center' },
+    card: {
+      backgroundColor: theme.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: 10,
+    },
+    cardTitle: { fontSize: 16, fontWeight: '700', color: theme.text, marginBottom: 4 },
+    label: { fontSize: 12, color: theme.muted, marginBottom: 4 },
+    input: {
+      backgroundColor: theme.inputBg,
+      color: theme.text,
+      borderRadius: 10,
+      padding: 10,
+    },
+    row: { flexDirection: 'row', gap: 10 },
+    half: { flex: 1 },
+    button: {
+      backgroundColor: theme.accent,
+      borderRadius: 10,
+      padding: 12,
+      alignItems: 'center',
+      marginTop: 6,
+    },
+    buttonText: { color: theme.accentText, fontWeight: '800' },
+    saved: { color: theme.accent, fontSize: 12, textAlign: 'center', marginTop: 4 },
+  });
+}
