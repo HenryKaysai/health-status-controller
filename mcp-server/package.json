@@ -1,0 +1,16 @@
+{
+  "name": "health-status-mcp-server",
+  "version": "1.0.0",
+  "description": "Local MCP server and sync API for Health Status Controller (Claude Duet integration)",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "sync-api": "node sync-api.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  }
+}
