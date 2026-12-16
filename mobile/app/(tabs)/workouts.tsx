@@ -43,6 +43,7 @@ export default function WorkoutsScreen() {
 
   // Templates manager modal
   const [tplManagerOpen, setTplManagerOpen] = useState(false);
+  const [tplScreen, setTplScreen] = useState<'list' | 'template' | 'exercise'>('list');
   const [editingTpl, setEditingTpl] = useState<WorkoutTemplate | null>(null);
   const [tplName, setTplName] = useState('');
   const [tplExName, setTplExName] = useState('');
@@ -101,6 +102,7 @@ export default function WorkoutsScreen() {
     setTplExercises([]);
     setEditingTplExIdx(null);
     setTplExName('');
+    setTplScreen('template');
   };
 
   const startEditTemplate = (tpl: WorkoutTemplate) => {
@@ -109,6 +111,7 @@ export default function WorkoutsScreen() {
     setTplExercises([...tpl.exercises]);
     setEditingTplExIdx(null);
     setTplExName('');
+    setTplScreen('template');
   };
 
   const addExToTemplate = () => {
@@ -127,6 +130,16 @@ export default function WorkoutsScreen() {
       setTplExercises((prev) => [...prev, item]);
     }
     setTplExName('');
+    setTplScreen('template');
+  };
+
+  const openNewTplExercise = () => {
+    setEditingTplExIdx(null);
+    setTplExName('');
+    setTplExSets('4');
+    setTplExReps('10-12');
+    setTplExWeight('40');
+    setTplScreen('exercise');
   };
 
   const editTplExercise = (idx: number) => {
@@ -136,6 +149,7 @@ export default function WorkoutsScreen() {
     setTplExSets(String(ex.sets));
     setTplExReps(ex.reps);
     setTplExWeight(String(ex.weightKg));
+    setTplScreen('exercise');
   };
 
   const deleteTplExercise = (idx: number) => {
@@ -157,7 +171,7 @@ export default function WorkoutsScreen() {
     } else {
       addWorkoutTemplate({ name: tplName.trim(), exercises: tplExercises });
     }
-    startNewTemplate();
+    setTplScreen('list');
   };
 
   const openNewExercise = (sessionId: string) => {
@@ -228,7 +242,7 @@ export default function WorkoutsScreen() {
           <TouchableOpacity
             style={styles.tplBtn}
             onPress={() => {
-              startNewTemplate();
+              setTplScreen('list');
               setTplManagerOpen(true);
             }}
           >
@@ -364,37 +378,64 @@ export default function WorkoutsScreen() {
         </View>
       </Modal>
 
-      {/* Modal Gerenciar Tipos de Treino (Tela Cheia) */}
+      {/* Modal Gerenciar Tipos de Treino (Navegação por Telas) */}
       <Modal visible={tplManagerOpen} animationType="slide">
         <View style={styles.fullModal}>
           <View style={styles.fullModalHeader}>
-            <Text style={styles.modalTitle}>Configurar Tipos de Treino</Text>
+            {tplScreen !== 'list' ? (
+              <TouchableOpacity
+                onPress={() =>
+                  setTplScreen(tplScreen === 'exercise' ? 'template' : 'list')
+                }
+              >
+                <Ionicons name="arrow-back" size={24} color="#f8fafc" />
+              </TouchableOpacity>
+            ) : (
+              <View style={{ width: 24 }} />
+            )}
+            <Text style={styles.modalTitle}>
+              {tplScreen === 'list'
+                ? 'Tipos de Treino'
+                : tplScreen === 'template'
+                ? editingTpl
+                  ? editingTpl.name
+                  : 'Novo Tipo de Treino'
+                : editingTplExIdx !== null
+                ? 'Editar Exercício'
+                : 'Novo Exercício'}
+            </Text>
             <TouchableOpacity onPress={() => setTplManagerOpen(false)}>
               <Ionicons name="close" size={26} color="#f8fafc" />
             </TouchableOpacity>
           </View>
-          <ScrollView contentContainerStyle={styles.content}>
-            {data.workoutTemplates.map((tpl) => (
-              <View key={tpl.id} style={styles.tplItem}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.exName}>{tpl.name}</Text>
-                  <Text style={styles.exMeta}>{tpl.exercises.length} exercícios</Text>
-                </View>
-                <View style={styles.iconRow}>
-                  <TouchableOpacity onPress={() => startEditTemplate(tpl)}>
-                    <Ionicons name="pencil" size={18} color="#94a3b8" />
-                  </TouchableOpacity>
-                  <TouchableOpacity onPress={() => deleteWorkoutTemplate(tpl.id)}>
-                    <Ionicons name="trash" size={18} color="#ef4444" />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ))}
 
-            <View style={styles.sessionCard}>
-              <Text style={styles.modalTitle}>
-                {editingTpl ? `Editando: ${editingTpl.name}` : 'Novo Tipo de Treino'}
-              </Text>
+          {tplScreen === 'list' ? (
+            <ScrollView contentContainerStyle={styles.content}>
+              <TouchableOpacity style={styles.addSessionBtn} onPress={startNewTemplate}>
+                <Ionicons name="add-circle" size={18} color="#020617" />
+                <Text style={styles.addSessionText}>Novo Tipo de Treino</Text>
+              </TouchableOpacity>
+              {data.workoutTemplates.map((tpl) => (
+                <TouchableOpacity
+                  key={tpl.id}
+                  style={styles.tplItem}
+                  onPress={() => startEditTemplate(tpl)}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.exName}>{tpl.name}</Text>
+                    <Text style={styles.exMeta}>{tpl.exercises.length} exercícios</Text>
+                  </View>
+                  <View style={styles.iconRow}>
+                    <Ionicons name="chevron-forward" size={18} color="#94a3b8" />
+                    <TouchableOpacity onPress={() => deleteWorkoutTemplate(tpl.id)}>
+                      <Ionicons name="trash" size={18} color="#ef4444" />
+                    </TouchableOpacity>
+                  </View>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          ) : tplScreen === 'template' ? (
+            <ScrollView contentContainerStyle={styles.content}>
               <TextInput
                 style={styles.input}
                 placeholder="Nome do tipo (ex: Costas)"
@@ -402,9 +443,16 @@ export default function WorkoutsScreen() {
                 value={tplName}
                 onChangeText={setTplName}
               />
-
+              <TouchableOpacity style={styles.addExBtn} onPress={openNewTplExercise}>
+                <Ionicons name="add" size={18} color="#10b981" />
+                <Text style={styles.addExText}>Adicionar Exercício</Text>
+              </TouchableOpacity>
               {tplExercises.map((e, i) => (
-                <View key={`${e.name}-${i}`} style={styles.exRow}>
+                <TouchableOpacity
+                  key={`${e.name}-${i}`}
+                  style={styles.exRow}
+                  onPress={() => editTplExercise(i)}
+                >
                   <View style={{ flex: 1 }}>
                     <Text style={styles.exName}>{e.name}</Text>
                     <Text style={styles.exMeta}>
@@ -412,16 +460,21 @@ export default function WorkoutsScreen() {
                     </Text>
                   </View>
                   <View style={styles.iconRow}>
-                    <TouchableOpacity onPress={() => editTplExercise(i)}>
-                      <Ionicons name="pencil" size={16} color="#94a3b8" />
-                    </TouchableOpacity>
+                    <Ionicons name="pencil" size={16} color="#94a3b8" />
                     <TouchableOpacity onPress={() => deleteTplExercise(i)}>
                       <Ionicons name="trash" size={16} color="#ef4444" />
                     </TouchableOpacity>
                   </View>
-                </View>
+                </TouchableOpacity>
               ))}
-
+              <TouchableOpacity style={styles.saveBtn} onPress={saveTemplate}>
+                <Text style={[styles.saveText, { textAlign: 'center' }]}>
+                  Salvar Tipo de Treino
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          ) : (
+            <ScrollView contentContainerStyle={styles.content}>
               <TextInput
                 style={styles.input}
                 placeholder="Nome do exercício"
@@ -454,21 +507,13 @@ export default function WorkoutsScreen() {
                   onChangeText={setTplExWeight}
                 />
               </View>
-              <TouchableOpacity style={styles.addExBtn} onPress={addExToTemplate}>
-                <Ionicons name="add" size={18} color="#10b981" />
-                <Text style={styles.addExText}>
-                  {editingTplExIdx !== null
-                    ? 'Atualizar Exercício'
-                    : 'Incluir Exercício no Tipo'}
-                </Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.saveBtn} onPress={saveTemplate}>
+              <TouchableOpacity style={styles.saveBtn} onPress={addExToTemplate}>
                 <Text style={[styles.saveText, { textAlign: 'center' }]}>
-                  Salvar Tipo de Treino
+                  Confirmar Exercício
                 </Text>
               </TouchableOpacity>
-            </View>
-          </ScrollView>
+            </ScrollView>
+          )}
         </View>
       </Modal>
 
