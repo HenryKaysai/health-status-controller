@@ -68,31 +68,31 @@ export default function WaterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1, backgroundColor: '#050507' },
   content: { padding: 16, gap: 16 },
   card: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
     gap: 8,
   },
   title: { fontSize: 16, fontWeight: '600', color: '#cbd5e1' },
-  value: { fontSize: 22, fontWeight: '700', color: '#38bdf8' },
+  value: { fontSize: 22, fontWeight: '700', color: '#00f5d4' },
   subtitle: { fontSize: 12, color: '#64748b' },
   progressBg: {
     height: 12,
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     borderRadius: 6,
     overflow: 'hidden',
     marginTop: 4,
   },
-  progressFill: { height: '100%', backgroundColor: '#38bdf8' },
+  progressFill: { height: '100%', backgroundColor: '#00f5d4' },
   buttonsRow: { flexDirection: 'row', gap: 10 },
   waterButton: {
     flex: 1,
-    backgroundColor: '#0284c7',
+    backgroundColor: '#00bfa5',
     paddingVertical: 14,
     borderRadius: 10,
     alignItems: 'center',

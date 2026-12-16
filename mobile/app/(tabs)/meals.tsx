@@ -94,7 +94,7 @@ export default function MealsScreen() {
         </View>
 
         <TouchableOpacity style={styles.addBtn} onPress={openNew}>
-          <Ionicons name="add-circle" size={20} color="#020617" />
+          <Ionicons name="add-circle" size={20} color="#050507" />
           <Text style={styles.addBtnText}>Nova Refeição</Text>
         </TouchableOpacity>
 
@@ -166,66 +166,66 @@ export default function MealsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1, backgroundColor: '#050507' },
   content: { padding: 16, gap: 12 },
   summaryCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 12,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
   },
   summaryTitle: { fontSize: 13, color: '#94a3b8' },
   summaryValue: { fontSize: 22, fontWeight: '700', color: '#f8fafc', marginVertical: 4 },
   macrosRow: { flexDirection: 'row', marginTop: 10 },
   macroBox: { flex: 1, alignItems: 'center' },
-  macroVal: { fontSize: 16, fontWeight: '700', color: '#10b981' },
+  macroVal: { fontSize: 16, fontWeight: '700', color: '#39ff14' },
   macroLbl: { fontSize: 12, color: '#94a3b8' },
   addBtn: {
     flexDirection: 'row',
-    backgroundColor: '#10b981',
+    backgroundColor: '#39ff14',
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
   },
-  addBtnText: { color: '#020617', fontWeight: '700', fontSize: 15 },
+  addBtnText: { color: '#050507', fontWeight: '700', fontSize: 15 },
   mealCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
     gap: 6,
   },
   mealHeader: { flexDirection: 'row', alignItems: 'center' },
   mealName: { fontSize: 15, fontWeight: '700', color: '#f8fafc' },
-  mealCalories: { fontSize: 13, fontWeight: '600', color: '#10b981' },
+  mealCalories: { fontSize: 13, fontWeight: '600', color: '#39ff14' },
   iconRow: { flexDirection: 'row', gap: 12 },
   mealDesc: { fontSize: 13, color: '#94a3b8' },
   mealMacros: { fontSize: 12, color: '#cbd5e1' },
   modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
   modalCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
     gap: 10,
   },
   modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
-  input: { backgroundColor: '#1e293b', color: '#f8fafc', borderRadius: 8, padding: 10 },
+  input: { backgroundColor: '#161b22', color: '#f8fafc', borderRadius: 8, padding: 10 },
   row: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
   modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
   cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
   cancelText: { color: '#94a3b8', fontWeight: '600' },
   saveBtn: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#39ff14',
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 8,
   },
-  saveText: { color: '#020617', fontWeight: '700' },
+  saveText: { color: '#050507', fontWeight: '700' },
 });

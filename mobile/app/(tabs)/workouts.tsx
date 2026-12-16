@@ -236,7 +236,7 @@ export default function WorkoutsScreen() {
 
         <View style={styles.topActions}>
           <TouchableOpacity style={styles.addSessionBtn} onPress={openNewSession}>
-            <Ionicons name="add-circle" size={18} color="#020617" />
+            <Ionicons name="add-circle" size={18} color="#050507" />
             <Text style={styles.addSessionText}>Novo Treino no Dia</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -277,7 +277,7 @@ export default function WorkoutsScreen() {
                   <Ionicons
                     name={ex.completed ? 'checkbox' : 'square-outline'}
                     size={22}
-                    color={ex.completed ? '#10b981' : '#64748b'}
+                    color={ex.completed ? '#39ff14' : '#64748b'}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.exName}>{ex.name}</Text>
@@ -301,7 +301,7 @@ export default function WorkoutsScreen() {
               style={styles.addExBtn}
               onPress={() => openNewExercise(session.id)}
             >
-              <Ionicons name="add" size={18} color="#10b981" />
+              <Ionicons name="add" size={18} color="#39ff14" />
               <Text style={styles.addExText}>Adicionar Exercício</Text>
             </TouchableOpacity>
           </View>
@@ -412,7 +412,7 @@ export default function WorkoutsScreen() {
           {tplScreen === 'list' ? (
             <ScrollView contentContainerStyle={styles.content}>
               <TouchableOpacity style={styles.addSessionBtn} onPress={startNewTemplate}>
-                <Ionicons name="add-circle" size={18} color="#020617" />
+                <Ionicons name="add-circle" size={18} color="#050507" />
                 <Text style={styles.addSessionText}>Novo Tipo de Treino</Text>
               </TouchableOpacity>
               {data.workoutTemplates.map((tpl) => (
@@ -444,7 +444,7 @@ export default function WorkoutsScreen() {
                 onChangeText={setTplName}
               />
               <TouchableOpacity style={styles.addExBtn} onPress={openNewTplExercise}>
-                <Ionicons name="add" size={18} color="#10b981" />
+                <Ionicons name="add" size={18} color="#39ff14" />
                 <Text style={styles.addExText}>Adicionar Exercício</Text>
               </TouchableOpacity>
               {tplExercises.map((e, i) => (
@@ -608,36 +608,36 @@ export default function WorkoutsScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#020617' },
+  container: { flex: 1, backgroundColor: '#050507' },
   content: { padding: 16, gap: 12 },
   daysRow: { flexDirection: 'row', marginBottom: 4 },
   dayChip: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     marginRight: 8,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
   },
-  dayChipActive: { backgroundColor: '#10b981', borderColor: '#10b981' },
+  dayChipActive: { backgroundColor: '#39ff14', borderColor: '#39ff14' },
   dayText: { color: '#94a3b8', fontWeight: '600' },
-  dayTextActive: { color: '#020617' },
+  dayTextActive: { color: '#050507' },
   topActions: { flexDirection: 'row', gap: 8 },
   addSessionBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#10b981',
+    backgroundColor: '#39ff14',
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
   },
-  addSessionText: { color: '#020617', fontWeight: '700', fontSize: 13 },
+  addSessionText: { color: '#050507', fontWeight: '700', fontSize: 13 },
   tplBtn: {
     flexDirection: 'row',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
@@ -646,26 +646,26 @@ const styles = StyleSheet.create({
   },
   tplBtnText: { color: '#f8fafc', fontWeight: '600', fontSize: 13 },
   sessionCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 12,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
     gap: 10,
   },
   sessionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sessionDay: { fontSize: 12, color: '#10b981', fontWeight: '700' },
+  sessionDay: { fontSize: 12, color: '#39ff14', fontWeight: '700' },
   sessionTitle: { fontSize: 17, color: '#f8fafc', fontWeight: '700' },
   iconRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   exRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     borderRadius: 8,
     padding: 10,
     gap: 8,
   },
-  exRowDone: { backgroundColor: '#064e3b55', borderColor: '#10b981', borderWidth: 1 },
+  exRowDone: { backgroundColor: '#064e3b55', borderColor: '#39ff14', borderWidth: 1 },
   exCheck: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   exName: { fontSize: 14, fontWeight: '600', color: '#f8fafc' },
   exMeta: { fontSize: 12, color: '#94a3b8' },
@@ -676,43 +676,43 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     gap: 4,
     borderTopWidth: 1,
-    borderTopColor: '#1e293b',
+    borderTopColor: '#161b22',
   },
-  addExText: { color: '#10b981', fontWeight: '600', fontSize: 13 },
+  addExText: { color: '#39ff14', fontWeight: '600', fontSize: 13 },
   modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
-  fullModal: { flex: 1, backgroundColor: '#020617' },
+  fullModal: { flex: 1, backgroundColor: '#050507' },
   fullModalHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 16,
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderBottomWidth: 1,
-    borderBottomColor: '#1e293b',
+    borderBottomColor: '#161b22',
   },
   modalCard: {
-    backgroundColor: '#0f172a',
+    backgroundColor: '#0d1117',
     borderRadius: 14,
     padding: 18,
     borderWidth: 1,
-    borderColor: '#1e293b',
+    borderColor: '#161b22',
     gap: 10,
   },
   modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
   fieldLabel: { fontSize: 12, color: '#94a3b8', marginBottom: 4, fontWeight: '600' },
-  input: { backgroundColor: '#1e293b', color: '#f8fafc', borderRadius: 8, padding: 10 },
+  input: { backgroundColor: '#161b22', color: '#f8fafc', borderRadius: 8, padding: 10 },
   row: { flexDirection: 'row', gap: 8 },
   half: { flex: 1 },
   dropdownBtn: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     borderRadius: 8,
     padding: 12,
   },
   dropdownList: {
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     borderRadius: 8,
     marginTop: 4,
     borderWidth: 1,
@@ -722,7 +722,7 @@ const styles = StyleSheet.create({
   tplItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1e293b',
+    backgroundColor: '#161b22',
     padding: 10,
     borderRadius: 8,
   },
@@ -730,10 +730,10 @@ const styles = StyleSheet.create({
   cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
   cancelText: { color: '#94a3b8', fontWeight: '600' },
   saveBtn: {
-    backgroundColor: '#10b981',
+    backgroundColor: '#39ff14',
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 8,
   },
-  saveText: { color: '#020617', fontWeight: '700' },
+  saveText: { color: '#050507', fontWeight: '700' },
 });
