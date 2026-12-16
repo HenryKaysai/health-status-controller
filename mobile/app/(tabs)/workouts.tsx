@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   ScrollView,
@@ -9,14 +9,20 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Exercise, useHealth, WorkoutSession, WorkoutTemplate } from '@/context/HealthContext';
+import {
+  Exercise,
+  ThemeTokens,
+  useHealth,
+  WorkoutSession,
+  WorkoutTemplate,
+} from '@/context/HealthContext';
 
 const DAYS = ['Todos', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 
 export default function WorkoutsScreen() {
   const {
     data,
-    themeMode,
+    theme,
     addWorkoutTemplate,
     updateWorkoutTemplate,
     deleteWorkoutTemplate,
@@ -218,10 +224,10 @@ export default function WorkoutsScreen() {
     data.workoutTemplates.find((t) => t.id === selectedTemplateId)?.name ??
     'Selecione um tipo de treino';
 
-  const isDark = themeMode === 'dark';
+  const styles = useMemo(() => makeStyles(theme), [theme]);
 
   return (
-    <View style={[styles.container, !isDark && { backgroundColor: '#f1f5f9' }]}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.daysRow}>
           {DAYS.map((day) => (
@@ -610,133 +616,139 @@ export default function WorkoutsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#050507' },
-  content: { padding: 16, gap: 12 },
-  daysRow: { flexDirection: 'row', marginBottom: 4 },
-  dayChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#0d1117',
-    marginRight: 8,
-    borderWidth: 1,
-    borderColor: '#161b22',
-  },
-  dayChipActive: { backgroundColor: '#39ff14', borderColor: '#39ff14' },
-  dayText: { color: '#94a3b8', fontWeight: '600' },
-  dayTextActive: { color: '#050507' },
-  topActions: { flexDirection: 'row', gap: 8 },
-  addSessionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    backgroundColor: '#39ff14',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  addSessionText: { color: '#050507', fontWeight: '700', fontSize: 13 },
-  tplBtn: {
-    flexDirection: 'row',
-    backgroundColor: '#161b22',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  tplBtnText: { color: '#f8fafc', fontWeight: '600', fontSize: 13 },
-  sessionCard: {
-    backgroundColor: '#0d1117',
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: '#161b22',
-    gap: 10,
-  },
-  sessionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sessionDay: { fontSize: 12, color: '#39ff14', fontWeight: '700' },
-  sessionTitle: { fontSize: 17, color: '#f8fafc', fontWeight: '700' },
-  iconRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
-  exRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#161b22',
-    borderRadius: 8,
-    padding: 10,
-    gap: 8,
-  },
-  exRowDone: { backgroundColor: '#064e3b55', borderColor: '#39ff14', borderWidth: 1 },
-  exCheck: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  exName: { fontSize: 14, fontWeight: '600', color: '#f8fafc' },
-  exMeta: { fontSize: 12, color: '#94a3b8' },
-  addExBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-    gap: 4,
-    borderTopWidth: 1,
-    borderTopColor: '#161b22',
-  },
-  addExText: { color: '#39ff14', fontWeight: '600', fontSize: 13 },
-  modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
-  fullModal: { flex: 1, backgroundColor: '#050507' },
-  fullModalHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 16,
-    backgroundColor: '#0d1117',
-    borderBottomWidth: 1,
-    borderBottomColor: '#161b22',
-  },
-  modalCard: {
-    backgroundColor: '#0d1117',
-    borderRadius: 14,
-    padding: 18,
-    borderWidth: 1,
-    borderColor: '#161b22',
-    gap: 10,
-  },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#f8fafc' },
-  fieldLabel: { fontSize: 12, color: '#94a3b8', marginBottom: 4, fontWeight: '600' },
-  input: { backgroundColor: '#161b22', color: '#f8fafc', borderRadius: 8, padding: 10 },
-  row: { flexDirection: 'row', gap: 8 },
-  half: { flex: 1 },
-  dropdownBtn: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#161b22',
-    borderRadius: 8,
-    padding: 12,
-  },
-  dropdownList: {
-    backgroundColor: '#161b22',
-    borderRadius: 8,
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: '#334155',
-  },
-  dropdownItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: '#334155' },
-  tplItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#161b22',
-    padding: 10,
-    borderRadius: 8,
-  },
-  modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
-  cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
-  cancelText: { color: '#94a3b8', fontWeight: '600' },
-  saveBtn: {
-    backgroundColor: '#39ff14',
-    paddingVertical: 10,
-    paddingHorizontal: 18,
-    borderRadius: 8,
-  },
-  saveText: { color: '#050507', fontWeight: '700' },
-});
+function makeStyles(theme: ThemeTokens) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.bg },
+    content: { padding: 16, gap: 12 },
+    daysRow: { flexDirection: 'row', marginBottom: 4 },
+    dayChip: {
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      borderRadius: 20,
+      backgroundColor: theme.card,
+      marginRight: 8,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    dayChipActive: { backgroundColor: theme.accent, borderColor: theme.accent },
+    dayText: { color: theme.muted, fontWeight: '600' },
+    dayTextActive: { color: theme.accentText },
+    topActions: { flexDirection: 'row', gap: 8 },
+    addSessionBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      backgroundColor: theme.accent,
+      borderRadius: 10,
+      padding: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    addSessionText: { color: theme.accentText, fontWeight: '700', fontSize: 13 },
+    tplBtn: {
+      flexDirection: 'row',
+      backgroundColor: theme.card,
+      borderRadius: 10,
+      padding: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    tplBtnText: { color: theme.text, fontWeight: '600', fontSize: 13 },
+    sessionCard: {
+      backgroundColor: theme.card,
+      borderRadius: 12,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: 10,
+    },
+    sessionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    sessionDay: { fontSize: 12, color: theme.accent, fontWeight: '700' },
+    sessionTitle: { fontSize: 17, color: theme.text, fontWeight: '700' },
+    iconRow: { flexDirection: 'row', gap: 12, alignItems: 'center' },
+    exRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.inputBg,
+      borderRadius: 8,
+      padding: 10,
+      gap: 8,
+    },
+    exRowDone: { borderColor: theme.accent, borderWidth: 1 },
+    exCheck: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+    exName: { fontSize: 14, fontWeight: '600', color: theme.text },
+    exMeta: { fontSize: 12, color: theme.muted },
+    addExBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 8,
+      gap: 4,
+      borderTopWidth: 1,
+      borderTopColor: theme.border,
+    },
+    addExText: { color: theme.accent, fontWeight: '600', fontSize: 13 },
+    modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
+    fullModal: { flex: 1, backgroundColor: theme.bg },
+    fullModalHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      padding: 16,
+      backgroundColor: theme.card,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+    },
+    modalCard: {
+      backgroundColor: theme.card,
+      borderRadius: 14,
+      padding: 18,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: 10,
+    },
+    modalTitle: { fontSize: 18, fontWeight: '700', color: theme.text },
+    fieldLabel: { fontSize: 12, color: theme.muted, marginBottom: 4, fontWeight: '600' },
+    input: { backgroundColor: theme.inputBg, color: theme.text, borderRadius: 8, padding: 10 },
+    row: { flexDirection: 'row', gap: 8 },
+    half: { flex: 1 },
+    dropdownBtn: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      backgroundColor: theme.inputBg,
+      borderRadius: 8,
+      padding: 12,
+    },
+    dropdownList: {
+      backgroundColor: theme.inputBg,
+      borderRadius: 8,
+      marginTop: 4,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    dropdownItem: { padding: 12, borderBottomWidth: 1, borderBottomColor: theme.border },
+    tplItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: theme.card,
+      padding: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    modalActions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 4 },
+    cancelBtn: { paddingVertical: 10, paddingHorizontal: 16 },
+    cancelText: { color: theme.muted, fontWeight: '600' },
+    saveBtn: {
+      backgroundColor: theme.accent,
+      paddingVertical: 10,
+      paddingHorizontal: 18,
+      borderRadius: 8,
+    },
+    saveText: { color: theme.accentText, fontWeight: '700' },
+  });
+}
