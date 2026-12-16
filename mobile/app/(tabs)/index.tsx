@@ -1,13 +1,12 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import { useHealth } from '@/context/HealthContext';
+import { ThemeTokens, useHealth } from '@/context/HealthContext';
 
 type Period = 'Diário' | 'Semanal' | 'Mensal';
 
@@ -16,11 +15,13 @@ function BarChart({
   items,
   color,
   unit,
+  styles,
 }: {
   title: string;
   items: { label: string; value: number }[];
   color: string;
   unit: string;
+  styles: ReturnType<typeof makeStyles>;
 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
@@ -53,9 +54,9 @@ function BarChart({
 }
 
 export default function DashboardScreen() {
-  const { data, theme, themeMode, getWaterGoalMl, getBmi, todayStr } = useHealth();
+  const { data, theme, getWaterGoalMl, getBmi, todayStr } = useHealth();
   const [period, setPeriod] = useState<Period>('Diário');
-  const isDark = themeMode === 'dark';
+  const styles = useMemo(() => makeStyles(theme), [theme]);
 
   const today = todayStr();
   const todayMeals = data.meals.filter((m) => m.date === today);
@@ -162,77 +163,66 @@ export default function DashboardScreen() {
       <BarChart
         title={`Calorias (${period})`}
         items={calorieChartData}
-        color="#39ff14"
+        color={theme.accent}
         unit=""
+        styles={styles}
       />
 
       {weightChartData.length > 0 ? (
         <BarChart
           title="Evolução de Peso (kg)"
           items={weightChartData}
-          color="#00d4ff"
+          color={theme.water}
           unit="kg"
+          styles={styles}
         />
       ) : null}
     </ScrollView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#050507' },
-  content: { padding: 16, gap: 14 },
-  heading: { fontSize: 24, fontWeight: '800', color: '#f8fafc', letterSpacing: 0.3 },
-  periodRow: { flexDirection: 'row', gap: 8 },
-  periodBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
-    backgroundColor: '#0d1117',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#1b2420',
-  },
-  periodBtnActive: { backgroundColor: '#39ff14', borderColor: '#39ff14' },
-  periodText: { color: '#8b949e', fontWeight: '700', fontSize: 13 },
-  periodTextActive: { color: '#050507' },
-  card: {
-    backgroundColor: '#0d1117',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#1b2420',
-  },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#e2e8f0', marginBottom: 12 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  stat: { alignItems: 'center', flex: 1 },
-  statValue: { fontSize: 18, fontWeight: '800', color: '#39ff14' },
-  statLabel: { fontSize: 11, color: '#8b949e', marginTop: 4, textAlign: 'center' },
-  chartRow: { flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 8 },
-  barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
-  barValue: { fontSize: 10, color: '#8b949e', marginBottom: 4 },
-  barTrack: {
-    width: '70%',
-    height: 85,
-    backgroundColor: '#161b22',
-    borderRadius: 8,
-    justifyContent: 'flex-end',
-    overflow: 'hidden',
-  },
-  barFill: { width: '100%', borderRadius: 8 },
-  barLabel: { fontSize: 11, color: '#cbd5e1', marginTop: 4 },
-  input: {
-    backgroundColor: '#161b22',
-    color: '#f8fafc',
-    borderRadius: 10,
-    padding: 10,
-    marginBottom: 10,
-  },
-  button: {
-    backgroundColor: '#39ff14',
-    borderRadius: 10,
-    padding: 12,
-    alignItems: 'center',
-  },
-  buttonText: { color: '#050507', fontWeight: '800' },
-  statusText: { color: '#8b949e', fontSize: 12, marginTop: 8, textAlign: 'center' },
-});
+function makeStyles(theme: ThemeTokens) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: theme.bg },
+    content: { padding: 16, gap: 14 },
+    heading: { fontSize: 24, fontWeight: '800', color: theme.text, letterSpacing: 0.3 },
+    periodRow: { flexDirection: 'row', gap: 8 },
+    periodBtn: {
+      flex: 1,
+      paddingVertical: 9,
+      borderRadius: 10,
+      backgroundColor: theme.card,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    periodBtnActive: { backgroundColor: theme.accent, borderColor: theme.accent },
+    periodText: { color: theme.muted, fontWeight: '700', fontSize: 13 },
+    periodTextActive: { color: theme.accentText },
+    card: {
+      backgroundColor: theme.card,
+      borderRadius: 16,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    cardTitle: { fontSize: 15, fontWeight: '700', color: theme.text, marginBottom: 12 },
+    row: { flexDirection: 'row', justifyContent: 'space-between' },
+    stat: { alignItems: 'center', flex: 1 },
+    statValue: { fontSize: 18, fontWeight: '800', color: theme.accent },
+    statLabel: { fontSize: 11, color: theme.muted, marginTop: 4, textAlign: 'center' },
+    chartRow: { flexDirection: 'row', alignItems: 'flex-end', height: 130, gap: 8 },
+    barCol: { flex: 1, alignItems: 'center', height: '100%', justifyContent: 'flex-end' },
+    barValue: { fontSize: 10, color: theme.muted, marginBottom: 4 },
+    barTrack: {
+      width: '70%',
+      height: 85,
+      backgroundColor: theme.inputBg,
+      borderRadius: 8,
+      justifyContent: 'flex-end',
+      overflow: 'hidden',
+    },
+    barFill: { width: '100%', borderRadius: 8 },
+    barLabel: { fontSize: 11, color: theme.text, marginTop: 4 },
+  });
+}
