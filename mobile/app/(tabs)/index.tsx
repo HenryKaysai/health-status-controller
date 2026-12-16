@@ -53,10 +53,8 @@ function BarChart({
 }
 
 export default function DashboardScreen() {
-  const { data, syncUrl, setSyncUrl, syncWithServer, getWaterGoalMl, getBmi, todayStr } =
-    useHealth();
+  const { data, getWaterGoalMl, getBmi, todayStr } = useHealth();
   const [period, setPeriod] = useState<Period>('Diário');
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
   const today = todayStr();
   const todayMeals = data.meals.filter((m) => m.date === today);
@@ -100,12 +98,6 @@ export default function DashboardScreen() {
     label: w.date.slice(5),
     value: w.weightKg,
   }));
-
-  const handleSync = async () => {
-    setSyncStatus('Sincronizando...');
-    await syncWithServer();
-    setSyncStatus('Sincronizado com o servidor local!');
-  };
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -166,22 +158,6 @@ export default function DashboardScreen() {
           unit="kg"
         />
       ) : null}
-
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Sincronização MCP (Claude Duet)</Text>
-        <TextInput
-          style={styles.input}
-          value={syncUrl}
-          onChangeText={setSyncUrl}
-          placeholder="http://192.168.1.100:3333"
-          placeholderTextColor="#64748b"
-          autoCapitalize="none"
-        />
-        <TouchableOpacity style={styles.button} onPress={handleSync}>
-          <Text style={styles.buttonText}>Sincronizar com PC</Text>
-        </TouchableOpacity>
-        {syncStatus ? <Text style={styles.statusText}>{syncStatus}</Text> : null}
-      </View>
     </ScrollView>
   );
 }

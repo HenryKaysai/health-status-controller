@@ -17,13 +17,22 @@ function getBmiLabel(bmi: number) {
 }
 
 export default function ProfileScreen() {
-  const { data, updateProfile, getBmi, getWaterGoalMl } = useHealth();
+  const {
+    data,
+    updateProfile,
+    getBmi,
+    getWaterGoalMl,
+    syncUrl,
+    setSyncUrl,
+    syncWithServer,
+  } = useHealth();
   const [name, setName] = useState(data.profile.name);
   const [weightKg, setWeightKg] = useState(String(data.profile.weightKg));
   const [heightCm, setHeightCm] = useState(String(data.profile.heightCm));
   const [muscleMassKg, setMuscleMassKg] = useState(String(data.profile.muscleMassKg));
   const [calorieGoal, setCalorieGoal] = useState(String(data.profile.dailyCalorieGoal));
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
   const bmi = getBmi();
   const waterGoal = getWaterGoalMl();
@@ -39,6 +48,24 @@ export default function ProfileScreen() {
     setSavedMsg('Perfil atualizado! Metas e IMC recalculados.');
     setTimeout(() => setSavedMsg(null), 3000);
   };
+
+  const handleSync = async () => {
+    setSyncStatus('Sincronizando...');
+    await syncWithServer();
+    setSyncStatus('Sincronizado com o servidor MCP!');
+  };
+
+  const mcpDuetConfig = JSON.stringify(
+    {
+      mcpServers: {
+        'health-status-controller': {
+          url: `${syncUrl}/mcp`,
+        },
+      },
+    },
+    null,
+    2
+  );
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -105,6 +132,37 @@ export default function ProfileScreen() {
           <Text style={styles.buttonText}>Salvar Perfil</Text>
         </TouchableOpacity>
         {savedMsg ? <Text style={styles.saved}>{savedMsg}</Text> : null}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Sincronização MCP (Claude Duet)</Text>
+        <Text style={styles.label}>Endereço do Servidor Local</Text>
+        <TextInput
+          style={styles.input}
+          value={syncUrl}
+          onChangeText={setSyncUrl}
+          placeholder="http://192.168.1.100:3333"
+          placeholderTextColor="#64748b"
+          autoCapitalize="none"
+        />
+        <TouchableOpacity style={styles.button} onPress={handleSync}>
+          <Text style={styles.buttonText}>Sincronizar Agora</Text>
+        </TouchableOpacity>
+        {syncStatus ? <Text style={styles.saved}>{syncStatus}</Text> : null}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Configurar MCP no Claude Duet (Celular)</Text>
+        <Text style={styles.label}>
+          Cole esta configuração nas configurações de MCP do Claude Duet no seu celular:
+        </Text>
+        <TextInput
+          style={[styles.input, { fontFamily: 'monospace', fontSize: 12, minHeight: 110 }]}
+          multiline
+          editable={false}
+          selectTextOnFocus
+          value={mcpDuetConfig}
+        />
       </View>
     </ScrollView>
   );
