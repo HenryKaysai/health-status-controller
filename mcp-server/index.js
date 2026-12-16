@@ -96,8 +96,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       .reduce((acc, w) => acc + w.amountMl, 0);
     const caloriesConsumed = todayMeals.reduce((acc, m) => acc + (m.calories || 0), 0);
     const caloriesBurned = data.workouts
-      .filter((w) => w.completed)
-      .reduce((acc, w) => acc + (w.estimatedCalories || 0), 0);
+      .flatMap((s) => s.exercises || [])
+      .filter((e) => e.completed)
+      .reduce((acc, e) => acc + (e.estimatedCalories || 0), 0);
 
     return {
       content: [
@@ -138,13 +139,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   }
 
   if (name === 'update_workout_calories') {
-    const workout = data.workouts.find((w) => w.id === args.workoutId);
-    if (!workout) {
-      return { content: [{ type: 'text', text: 'Treino não encontrado.' }], isError: true };
+    let target = null;
+    for (const session of data.workouts) {
+      const found = (session.exercises || []).find((e) => e.id === args.workoutId);
+      if (found) {
+        target = found;
+        break;
+      }
     }
-    workout.estimatedCalories = args.estimatedCalories;
+    if (!target) {
+      return { content: [{ type: 'text', text: 'Exercício não encontrado.' }], isError: true };
+    }
+    target.estimatedCalories = args.estimatedCalories;
     writeHealthData(data);
-    return { content: [{ type: 'text', text: JSON.stringify(workout, null, 2) }] };
+    return { content: [{ type: 'text', text: JSON.stringify(target, null, 2) }] };
   }
 
   if (name === 'update_meal_calories') {
