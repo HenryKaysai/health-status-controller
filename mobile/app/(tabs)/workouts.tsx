@@ -50,6 +50,7 @@ export default function WorkoutsScreen() {
   const [tplExReps, setTplExReps] = useState('10-12');
   const [tplExWeight, setTplExWeight] = useState('40');
   const [tplExercises, setTplExercises] = useState<Omit<Exercise, 'id' | 'completed'>[]>([]);
+  const [editingTplExIdx, setEditingTplExIdx] = useState<number | null>(null);
 
   // Exercise modal state
   const [exModal, setExModal] = useState(false);
@@ -98,27 +99,51 @@ export default function WorkoutsScreen() {
     setEditingTpl(null);
     setTplName('');
     setTplExercises([]);
+    setEditingTplExIdx(null);
+    setTplExName('');
   };
 
   const startEditTemplate = (tpl: WorkoutTemplate) => {
     setEditingTpl(tpl);
     setTplName(tpl.name);
     setTplExercises([...tpl.exercises]);
+    setEditingTplExIdx(null);
+    setTplExName('');
   };
 
   const addExToTemplate = () => {
     if (!tplExName.trim()) return;
-    setTplExercises((prev) => [
-      ...prev,
-      {
-        name: tplExName.trim(),
-        sets: Number(tplExSets) || 3,
-        reps: tplExReps.trim() || '10-12',
-        weightKg: Number(tplExWeight) || 0,
-        estimatedCalories: 100,
-      },
-    ]);
+    const item = {
+      name: tplExName.trim(),
+      sets: Number(tplExSets) || 3,
+      reps: tplExReps.trim() || '10-12',
+      weightKg: Number(tplExWeight) || 0,
+      estimatedCalories: 100,
+    };
+    if (editingTplExIdx !== null) {
+      setTplExercises((prev) => prev.map((e, i) => (i === editingTplExIdx ? item : e)));
+      setEditingTplExIdx(null);
+    } else {
+      setTplExercises((prev) => [...prev, item]);
+    }
     setTplExName('');
+  };
+
+  const editTplExercise = (idx: number) => {
+    const ex = tplExercises[idx];
+    setEditingTplExIdx(idx);
+    setTplExName(ex.name);
+    setTplExSets(String(ex.sets));
+    setTplExReps(ex.reps);
+    setTplExWeight(String(ex.weightKg));
+  };
+
+  const deleteTplExercise = (idx: number) => {
+    setTplExercises((prev) => prev.filter((_, i) => i !== idx));
+    if (editingTplExIdx === idx) {
+      setEditingTplExIdx(null);
+      setTplExName('');
+    }
   };
 
   const saveTemplate = () => {
@@ -339,17 +364,16 @@ export default function WorkoutsScreen() {
         </View>
       </Modal>
 
-      {/* Modal Gerenciar Tipos de Treino */}
-      <Modal visible={tplManagerOpen} transparent animationType="slide">
-        <View style={styles.modalBg}>
-          <ScrollView contentContainerStyle={styles.modalCard}>
-            <View style={styles.sessionHeader}>
-              <Text style={styles.modalTitle}>Configurar Tipos de Treino</Text>
-              <TouchableOpacity onPress={() => setTplManagerOpen(false)}>
-                <Ionicons name="close" size={22} color="#94a3b8" />
-              </TouchableOpacity>
-            </View>
-
+      {/* Modal Gerenciar Tipos de Treino (Tela Cheia) */}
+      <Modal visible={tplManagerOpen} animationType="slide">
+        <View style={styles.fullModal}>
+          <View style={styles.fullModalHeader}>
+            <Text style={styles.modalTitle}>Configurar Tipos de Treino</Text>
+            <TouchableOpacity onPress={() => setTplManagerOpen(false)}>
+              <Ionicons name="close" size={26} color="#f8fafc" />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.content}>
             {data.workoutTemplates.map((tpl) => (
               <View key={tpl.id} style={styles.tplItem}>
                 <View style={{ flex: 1 }}>
@@ -358,64 +382,92 @@ export default function WorkoutsScreen() {
                 </View>
                 <View style={styles.iconRow}>
                   <TouchableOpacity onPress={() => startEditTemplate(tpl)}>
-                    <Ionicons name="pencil" size={16} color="#94a3b8" />
+                    <Ionicons name="pencil" size={18} color="#94a3b8" />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => deleteWorkoutTemplate(tpl.id)}>
-                    <Ionicons name="trash" size={16} color="#ef4444" />
+                    <Ionicons name="trash" size={18} color="#ef4444" />
                   </TouchableOpacity>
                 </View>
               </View>
             ))}
 
-            <Text style={[styles.exName, { marginTop: 8 }]}>
-              {editingTpl ? `Editando: ${editingTpl.name}` : 'Novo Tipo de Treino'}
-            </Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Nome (ex: Costas)"
-              placeholderTextColor="#64748b"
-              value={tplName}
-              onChangeText={setTplName}
-            />
-            {tplExercises.map((e, i) => (
-              <Text key={`${e.name}-${i}`} style={styles.exMeta}>
-                • {e.name} ({e.sets}x{e.reps}, {e.weightKg}kg)
+            <View style={styles.sessionCard}>
+              <Text style={styles.modalTitle}>
+                {editingTpl ? `Editando: ${editingTpl.name}` : 'Novo Tipo de Treino'}
               </Text>
-            ))}
-            <View style={styles.row}>
               <TextInput
-                style={[styles.input, { flex: 2 }]}
-                placeholder="Exercício"
+                style={styles.input}
+                placeholder="Nome do tipo (ex: Costas)"
+                placeholderTextColor="#64748b"
+                value={tplName}
+                onChangeText={setTplName}
+              />
+
+              {tplExercises.map((e, i) => (
+                <View key={`${e.name}-${i}`} style={styles.exRow}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.exName}>{e.name}</Text>
+                    <Text style={styles.exMeta}>
+                      {e.sets} séries x {e.reps} • {e.weightKg} kg
+                    </Text>
+                  </View>
+                  <View style={styles.iconRow}>
+                    <TouchableOpacity onPress={() => editTplExercise(i)}>
+                      <Ionicons name="pencil" size={16} color="#94a3b8" />
+                    </TouchableOpacity>
+                    <TouchableOpacity onPress={() => deleteTplExercise(i)}>
+                      <Ionicons name="trash" size={16} color="#ef4444" />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+
+              <TextInput
+                style={styles.input}
+                placeholder="Nome do exercício"
                 placeholderTextColor="#64748b"
                 value={tplExName}
                 onChangeText={setTplExName}
               />
-              <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Séries"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={tplExSets}
-                onChangeText={setTplExSets}
-              />
-              <TextInput
-                style={[styles.input, { flex: 1 }]}
-                placeholder="Peso"
-                placeholderTextColor="#64748b"
-                keyboardType="numeric"
-                value={tplExWeight}
-                onChangeText={setTplExWeight}
-              />
+              <View style={styles.row}>
+                <TextInput
+                  style={[styles.input, styles.half]}
+                  placeholder="Séries"
+                  placeholderTextColor="#64748b"
+                  keyboardType="numeric"
+                  value={tplExSets}
+                  onChangeText={setTplExSets}
+                />
+                <TextInput
+                  style={[styles.input, styles.half]}
+                  placeholder="Reps (10-12)"
+                  placeholderTextColor="#64748b"
+                  value={tplExReps}
+                  onChangeText={setTplExReps}
+                />
+                <TextInput
+                  style={[styles.input, styles.half]}
+                  placeholder="Peso (kg)"
+                  placeholderTextColor="#64748b"
+                  keyboardType="numeric"
+                  value={tplExWeight}
+                  onChangeText={setTplExWeight}
+                />
+              </View>
+              <TouchableOpacity style={styles.addExBtn} onPress={addExToTemplate}>
+                <Ionicons name="add" size={18} color="#10b981" />
+                <Text style={styles.addExText}>
+                  {editingTplExIdx !== null
+                    ? 'Atualizar Exercício'
+                    : 'Incluir Exercício no Tipo'}
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.saveBtn} onPress={saveTemplate}>
+                <Text style={[styles.saveText, { textAlign: 'center' }]}>
+                  Salvar Tipo de Treino
+                </Text>
+              </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.addExBtn} onPress={addExToTemplate}>
-              <Ionicons name="add" size={16} color="#10b981" />
-              <Text style={styles.addExText}>Incluir Exercício no Tipo</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.saveBtn} onPress={saveTemplate}>
-              <Text style={[styles.saveText, { textAlign: 'center' }]}>
-                Salvar Tipo de Treino
-              </Text>
-            </TouchableOpacity>
           </ScrollView>
         </View>
       </Modal>
@@ -560,6 +612,16 @@ const styles = StyleSheet.create({
   },
   addExText: { color: '#10b981', fontWeight: '600', fontSize: 13 },
   modalBg: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 20 },
+  fullModal: { flex: 1, backgroundColor: '#020617' },
+  fullModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 16,
+    backgroundColor: '#0f172a',
+    borderBottomWidth: 1,
+    borderBottomColor: '#1e293b',
+  },
   modalCard: {
     backgroundColor: '#0f172a',
     borderRadius: 14,
