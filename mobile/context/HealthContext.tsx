@@ -55,6 +55,15 @@ export interface WeightLog {
   weightKg: number;
 }
 
+export interface WatchMetrics {
+  steps: number;
+  activeCalories: number;
+  heartRateBpm: number | null;
+  sleepHours: number | null;
+  lastSync: string | null;
+  statusMsg: string | null;
+}
+
 export interface HealthData {
   profile: UserProfile;
   workoutTemplates: WorkoutTemplate[];
@@ -62,6 +71,7 @@ export interface HealthData {
   meals: Meal[];
   waterLogs: WaterLog[];
   weightHistory: WeightLog[];
+  watchMetrics?: WatchMetrics;
 }
 
 export interface ThemeTokens {
@@ -105,6 +115,7 @@ interface HealthContextValue {
   deleteMeal: (mealId: string) => void;
   addWater: (amountMl: number) => void;
   deleteWater: (id: string) => void;
+  syncWatchMetrics: () => Promise<void>;
   todayStr: () => string;
 }
 
@@ -481,6 +492,80 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     void pushToServer(next);
   };
 
+  const syncWatchMetrics = async () => {
+    try {
+      const hc = await import('react-native-health-connect');
+      const initialized = await hc.initialize();
+      if (!initialized) {
+        setData((prev) => ({
+          ...prev,
+          watchMetrics: {
+            steps: prev.watchMetrics?.steps ?? 0,
+            activeCalories: prev.watchMetrics?.activeCalories ?? 0,
+            heartRateBpm: prev.watchMetrics?.heartRateBpm ?? null,
+            sleepHours: prev.watchMetrics?.sleepHours ?? null,
+            lastSync: prev.watchMetrics?.lastSync ?? null,
+            statusMsg: 'Health Connect não disponível neste dispositivo.',
+          },
+        }));
+        return;
+      }
+      await hc.requestPermission([
+        { accessType: 'read', recordType: 'Steps' },
+        { accessType: 'read', recordType: 'ActiveCaloriesBurned' },
+        { accessType: 'read', recordType: 'HeartRate' },
+        { accessType: 'read', recordType: 'SleepSession' },
+      ]);
+
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const end = new Date();
+      const timeRangeFilter = {
+        operator: 'between' as const,
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+      };
+
+      const stepsRes = await hc.readRecords('Steps', { timeRangeFilter });
+      const steps = stepsRes.records.reduce((acc, r) => acc + (r.count || 0), 0);
+
+      const calRes = await hc.readRecords('ActiveCaloriesBurned', { timeRangeFilter });
+      const activeCalories = Math.round(
+        calRes.records.reduce((acc, r) => acc + (r.energy?.inKilocalories || 0), 0)
+      );
+
+      const hrRes = await hc.readRecords('HeartRate', { timeRangeFilter });
+      const lastSample = hrRes.records.at(-1)?.samples?.at(-1);
+      const heartRateBpm = lastSample ? Math.round(lastSample.beatsPerMinute) : null;
+
+      const next: HealthData = {
+        ...data,
+        watchMetrics: {
+          steps,
+          activeCalories,
+          heartRateBpm,
+          sleepHours: data.watchMetrics?.sleepHours ?? null,
+          lastSync: new Date().toTimeString().slice(0, 5),
+          statusMsg: 'Sincronizado com Galaxy Fit3 (Health Connect)!',
+        },
+      };
+      setData(next);
+      void pushToServer(next);
+    } catch {
+      setData((prev) => ({
+        ...prev,
+        watchMetrics: {
+          steps: prev.watchMetrics?.steps ?? 0,
+          activeCalories: prev.watchMetrics?.activeCalories ?? 0,
+          heartRateBpm: prev.watchMetrics?.heartRateBpm ?? null,
+          sleepHours: prev.watchMetrics?.sleepHours ?? null,
+          lastSync: prev.watchMetrics?.lastSync ?? null,
+          statusMsg: 'Instale/ative o Health Connect e o Samsung Health no Android.',
+        },
+      }));
+    }
+  };
+
   return (
     <HealthContext.Provider
       value={{
@@ -511,6 +596,7 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         deleteMeal,
         addWater,
         deleteWater,
+        syncWatchMetrics,
         todayStr,
       }}
     >

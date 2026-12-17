@@ -54,7 +54,7 @@ function BarChart({
 }
 
 export default function DashboardScreen() {
-  const { data, theme, getWaterGoalMl, getBmi, todayStr } = useHealth();
+  const { data, theme, getWaterGoalMl, getBmi, syncWatchMetrics, todayStr } = useHealth();
   const [period, setPeriod] = useState<Period>('Diário');
   const styles = useMemo(() => makeStyles(theme), [theme]);
 
@@ -177,6 +177,39 @@ export default function DashboardScreen() {
           styles={styles}
         />
       ) : null}
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Galaxy Fit3 (Health Connect)</Text>
+        <View style={styles.row}>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{data.watchMetrics?.steps ?? 0}</Text>
+            <Text style={styles.statLabel}>Passos</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={[styles.statValue, { color: theme.water }]}>
+              {data.watchMetrics?.heartRateBpm ?? '--'} bpm
+            </Text>
+            <Text style={styles.statLabel}>Batimentos</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{data.watchMetrics?.activeCalories ?? 0}</Text>
+            <Text style={styles.statLabel}>kcal Ativas</Text>
+          </View>
+        </View>
+        <TouchableOpacity
+          style={[styles.periodBtn, { marginTop: 12, backgroundColor: theme.accent, borderColor: theme.accent }]}
+          onPress={syncWatchMetrics}
+        >
+          <Text style={[styles.periodText, { color: theme.accentText }]}>
+            Sincronizar Galaxy Fit3
+          </Text>
+        </TouchableOpacity>
+        {data.watchMetrics?.statusMsg ? (
+          <Text style={[styles.statLabel, { marginTop: 8 }]}>
+            {data.watchMetrics.statusMsg}
+          </Text>
+        ) : null}
+      </View>
     </ScrollView>
   );
 }
