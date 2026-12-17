@@ -27,6 +27,8 @@ export default function ProfileScreen() {
     getWaterGoalMl,
     syncUrl,
     setSyncUrl,
+    syncToken,
+    setSyncToken,
     syncWithServer,
   } = useHealth();
   const [name, setName] = useState(data.profile.name);
@@ -70,11 +72,16 @@ export default function ProfileScreen() {
     );
   };
 
+  const cleanSyncUrl = syncUrl.replace(/\/+$/, '');
+  const trimmedToken = syncToken.trim();
   const mcpDuetConfig = JSON.stringify(
     {
       mcpServers: {
         'health-status-controller': {
-          url: `${syncUrl}/mcp`,
+          url: `${cleanSyncUrl}/mcp`,
+          ...(trimmedToken
+            ? { headers: { Authorization: `Bearer ${trimmedToken}` } }
+            : {}),
         },
       },
     },
@@ -175,14 +182,26 @@ export default function ProfileScreen() {
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Sincronização MCP (Claude Duet)</Text>
-        <Text style={styles.label}>Endereço do Servidor Local</Text>
+        <Text style={styles.label}>Endereço do Servidor (URL)</Text>
         <TextInput
           style={styles.input}
           value={syncUrl}
           onChangeText={setSyncUrl}
-          placeholder="http://192.168.1.100:3333"
+          placeholder="https://seu-dominio.com"
           placeholderTextColor="#64748b"
           autoCapitalize="none"
+          autoCorrect={false}
+        />
+        <Text style={styles.label}>Token de Acesso (MCP_API_KEY)</Text>
+        <TextInput
+          style={styles.input}
+          value={syncToken}
+          onChangeText={setSyncToken}
+          placeholder="Opcional (Bearer token)"
+          placeholderTextColor="#64748b"
+          autoCapitalize="none"
+          autoCorrect={false}
+          secureTextEntry
         />
         <TouchableOpacity style={styles.button} onPress={handleSync}>
           <Text style={styles.buttonText}>Sincronizar Agora</Text>

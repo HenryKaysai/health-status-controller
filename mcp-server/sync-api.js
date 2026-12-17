@@ -7,7 +7,13 @@ const app = express();
 const PORT = process.env.PORT || 3333;
 const API_KEY = process.env.MCP_API_KEY || '';
 
-app.use(cors());
+app.use(
+  cors({
+    origin: true,
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Mcp-Session-Id', 'MCP-Protocol-Version'],
+    exposedHeaders: ['Mcp-Session-Id'],
+  })
+);
 app.use(express.json({ limit: '2mb' }));
 
 function requireAuth(req, res, next) {
@@ -38,36 +44,100 @@ app.post('/api/health-data', requireAuth, (req, res) => {
   return res.json(updated);
 });
 
-// JSON-RPC HTTP endpoint for Claude Duet mobile MCP
-app.post('/mcp', requireAuth, (req, res) => {
-  const { jsonrpc = '2.0', id = null, method, params = {} } = req.body || {};
+const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-06-18', '2025-11-25']);
+
+function handleMcpMessage(msg) {
+  const { jsonrpc = '2.0', id, method, params = {} } = msg || {};
+  const isNotification = id === undefined || (typeof method === 'string' && method.startsWith('notifications/'));
+
+  console.log(`[MCP] method=${method} id=${id ?? 'notification'}`);
+
+  if (isNotification) {
+    return null;
+  }
 
   if (method === 'initialize') {
-    return res.json({
+    const requestedVersion = params?.protocolVersion;
+    const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.has(requestedVersion)
+      ? requestedVersion
+      : '2025-03-26';
+    return {
       jsonrpc,
       id,
       result: {
-        protocolVersion: '2024-11-05',
-        capabilities: { tools: {} },
-        serverInfo: { name: 'health-status-controller', version: '1.1.0' },
+        protocolVersion,
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'health-status-controller', version: '1.2.0' },
       },
-    });
+    };
+  }
+
+  if (method === 'ping') {
+    return { jsonrpc, id, result: {} };
   }
 
   if (method === 'tools/list') {
-    return res.json({ jsonrpc, id, result: { tools: MCP_TOOLS } });
+    return { jsonrpc, id, result: { tools: MCP_TOOLS } };
   }
 
   if (method === 'tools/call') {
-    const result = executeMcpTool(params.name, params.arguments || {});
-    return res.json({ jsonrpc, id, result });
+    const result = executeMcpTool(params?.name, params?.arguments || {});
+    return { jsonrpc, id, result };
   }
 
-  return res.status(400).json({
+  if (method === 'resources/list') {
+    return { jsonrpc, id, result: { resources: [] } };
+  }
+
+  if (method === 'resources/templates/list') {
+    return { jsonrpc, id, result: { resourceTemplates: [] } };
+  }
+
+  if (method === 'prompts/list') {
+    return { jsonrpc, id, result: { prompts: [] } };
+  }
+
+  return {
     jsonrpc,
     id,
     error: { code: -32601, message: `Method not found: ${method}` },
-  });
+  };
+}
+
+// Streamable HTTP MCP endpoint for Claude Duet / remote MCP clients
+app.post('/mcp', requireAuth, (req, res) => {
+  const payload = req.body;
+
+  if (!payload || (typeof payload !== 'object' && !Array.isArray(payload))) {
+    return res.status(400).json({
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request' },
+    });
+  }
+
+  if (Array.isArray(payload)) {
+    const responses = payload.map(handleMcpMessage).filter((item) => item !== null);
+    if (responses.length === 0) {
+      return res.status(202).end();
+    }
+    return res.status(200).json(responses);
+  }
+
+  const response = handleMcpMessage(payload);
+  if (response === null) {
+    return res.status(202).end();
+  }
+  return res.status(200).json(response);
+});
+
+app.get('/mcp', requireAuth, (_req, res) => {
+  res.setHeader('Allow', 'POST, DELETE, OPTIONS');
+  return res.status(405).json({ error: 'Method Not Allowed: use POST for Streamable HTTP JSON-RPC.' });
+});
+
+app.delete('/mcp', requireAuth, (_req, res) => {
+  return res.status(204).end();
 });
 
 app.listen(PORT, '0.0.0.0', () => {

@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const STORAGE_DATA_KEY = '@health_status_data_v1';
 const STORAGE_THEME_KEY = '@health_status_theme_v1';
 const STORAGE_SYNC_URL_KEY = '@health_status_sync_url_v1';
+const STORAGE_SYNC_TOKEN_KEY = '@health_status_sync_token_v1';
 
 export interface UserProfile {
   name: string;
@@ -99,6 +100,8 @@ interface HealthContextValue {
   toggleTheme: () => void;
   syncUrl: string;
   setSyncUrl: (url: string) => void;
+  syncToken: string;
+  setSyncToken: (token: string) => void;
   syncWithServer: () => Promise<boolean>;
   pushToServer: (nextData?: HealthData) => Promise<void>;
   updateProfile: (profile: UserProfile) => void;
@@ -208,15 +211,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<HealthData>(DEFAULT_DATA);
   const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
   const [syncUrl, setSyncUrlState] = useState('http://localhost:3333');
+  const [syncToken, setSyncTokenState] = useState('');
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const [savedData, savedTheme, savedUrl] = await Promise.all([
+        const [savedData, savedTheme, savedUrl, savedToken] = await Promise.all([
           AsyncStorage.getItem(STORAGE_DATA_KEY),
           AsyncStorage.getItem(STORAGE_THEME_KEY),
           AsyncStorage.getItem(STORAGE_SYNC_URL_KEY),
+          AsyncStorage.getItem(STORAGE_SYNC_TOKEN_KEY),
         ]);
         if (savedData) {
           const parsed = JSON.parse(savedData) as Partial<HealthData>;
@@ -229,6 +234,9 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         }
         if (savedUrl) {
           setSyncUrlState(savedUrl);
+        }
+        if (savedToken) {
+          setSyncTokenState(savedToken);
         }
       } catch {
         // Fallback to defaults
@@ -246,6 +254,11 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
   const setSyncUrl = (url: string) => {
     setSyncUrlState(url);
     void AsyncStorage.setItem(STORAGE_SYNC_URL_KEY, url);
+  };
+
+  const setSyncToken = (token: string) => {
+    setSyncTokenState(token);
+    void AsyncStorage.setItem(STORAGE_SYNC_TOKEN_KEY, token);
   };
 
   const toggleTheme = () =>
@@ -290,11 +303,23 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     return `${y}-${m}-${day}`;
   };
 
+  const buildSyncHeaders = (includeContentType = false): Record<string, string> => {
+    const headers: Record<string, string> = {};
+    if (includeContentType) {
+      headers['Content-Type'] = 'application/json';
+    }
+    const trimmedToken = syncToken.trim();
+    if (trimmedToken) {
+      headers.Authorization = `Bearer ${trimmedToken}`;
+    }
+    return headers;
+  };
+
   const pushToServer = async (nextData: HealthData = data) => {
     try {
       await fetch(`${syncUrl.replace(/\/+$/, '')}/api/health-data`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildSyncHeaders(true),
         body: JSON.stringify(nextData),
       });
     } catch {
@@ -304,7 +329,9 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
 
   const syncWithServer = async (): Promise<boolean> => {
     try {
-      const res = await fetch(`${syncUrl.replace(/\/+$/, '')}/api/health-data`);
+      const res = await fetch(`${syncUrl.replace(/\/+$/, '')}/api/health-data`, {
+        headers: buildSyncHeaders(false),
+      });
       if (!res.ok) return false;
       const remote = (await res.json()) as Partial<HealthData>;
       if (!remote || !remote.profile || !Array.isArray(remote.workouts)) {
@@ -651,6 +678,8 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
         toggleTheme,
         syncUrl,
         setSyncUrl,
+        syncToken,
+        setSyncToken,
         syncWithServer,
         pushToServer,
         updateProfile,
