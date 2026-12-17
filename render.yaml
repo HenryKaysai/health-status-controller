@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: health-status-mcp
+    runtime: node
+    rootDir: mcp-server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run sync-api
+    envVars:
+      - key: MCP_API_KEY
+        generateValue: true
