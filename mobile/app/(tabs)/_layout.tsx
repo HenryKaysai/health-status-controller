@@ -29,7 +29,7 @@ export default function TabLayout() {
         options={{
           title: 'Resumo',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart" size={size} color={color} />
+            <Ionicons name="stats-chart" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -38,7 +38,7 @@ export default function TabLayout() {
         options={{
           title: 'Treinos',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="barbell" size={size} color={color} />
+            <Ionicons name="barbell" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -47,7 +47,7 @@ export default function TabLayout() {
         options={{
           title: 'Refeições',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="restaurant" size={size} color={color} />
+            <Ionicons name="restaurant" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -56,7 +56,7 @@ export default function TabLayout() {
         options={{
           title: 'Água',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="water" size={size} color={color} />
+            <Ionicons name="water" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -65,7 +65,7 @@ export default function TabLayout() {
         options={{
           title: 'Perfil',
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="person" size={size} color={color} />
+            <Ionicons name="person" size={size} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />

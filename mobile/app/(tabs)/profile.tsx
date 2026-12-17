@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -37,6 +37,14 @@ export default function ProfileScreen() {
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
+  useEffect(() => {
+    setName(data.profile.name);
+    setWeightKg(String(data.profile.weightKg));
+    setHeightCm(String(data.profile.heightCm));
+    setMuscleMassKg(String(data.profile.muscleMassKg));
+    setCalorieGoal(String(data.profile.dailyCalorieGoal));
+  }, [data.profile]);
+
   const bmi = getBmi();
   const waterGoal = getWaterGoalMl();
 
@@ -54,8 +62,12 @@ export default function ProfileScreen() {
 
   const handleSync = async () => {
     setSyncStatus('Sincronizando...');
-    await syncWithServer();
-    setSyncStatus('Sincronizado com o servidor MCP!');
+    const ok = await syncWithServer();
+    setSyncStatus(
+      ok
+        ? 'Sincronizado com o servidor MCP!'
+        : 'Falha ao conectar. Verifique se o servidor está rodando.'
+    );
   };
 
   const mcpDuetConfig = JSON.stringify(
@@ -102,7 +114,7 @@ export default function ProfileScreen() {
           <Text style={styles.metricLabel}>IMC ({getBmiLabel(bmi)})</Text>
         </View>
         <View style={styles.metricBox}>
-          <Text style={[styles.metricValue, { color: '#38bdf8' }]}>{waterGoal} ml</Text>
+          <Text style={[styles.metricValue, { color: theme.water }]}>{waterGoal} ml</Text>
           <Text style={styles.metricLabel}>Meta de Água Calculada</Text>
         </View>
       </View>

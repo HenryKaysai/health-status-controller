@@ -245,7 +245,7 @@ export default function WorkoutsScreen() {
 
         <View style={styles.topActions}>
           <TouchableOpacity style={styles.addSessionBtn} onPress={openNewSession}>
-            <Ionicons name="add-circle" size={18} color="#050507" />
+            <Ionicons name="add-circle" size={18} color={theme.accentText} />
             <Text style={styles.addSessionText}>Novo Treino no Dia</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -286,7 +286,7 @@ export default function WorkoutsScreen() {
                   <Ionicons
                     name={ex.completed ? 'checkbox' : 'square-outline'}
                     size={22}
-                    color={ex.completed ? '#39ff14' : '#64748b'}
+                    color={ex.completed ? theme.accent : theme.muted}
                   />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.exName}>{ex.name}</Text>
@@ -429,7 +429,7 @@ export default function WorkoutsScreen() {
           {tplScreen === 'list' ? (
             <ScrollView contentContainerStyle={styles.content}>
               <TouchableOpacity style={styles.addSessionBtn} onPress={startNewTemplate}>
-                <Ionicons name="add-circle" size={18} color="#050507" />
+                <Ionicons name="add-circle" size={18} color={theme.accentText} />
                 <Text style={styles.addSessionText}>Novo Tipo de Treino</Text>
               </TouchableOpacity>
               {data.workoutTemplates.map((tpl) => (

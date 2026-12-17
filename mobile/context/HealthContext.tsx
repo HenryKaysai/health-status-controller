@@ -1,4 +1,9 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const STORAGE_DATA_KEY = '@health_status_data_v1';
+const STORAGE_THEME_KEY = '@health_status_theme_v1';
+const STORAGE_SYNC_URL_KEY = '@health_status_sync_url_v1';
 
 export interface UserProfile {
   name: string;
@@ -94,7 +99,7 @@ interface HealthContextValue {
   toggleTheme: () => void;
   syncUrl: string;
   setSyncUrl: (url: string) => void;
-  syncWithServer: () => Promise<void>;
+  syncWithServer: () => Promise<boolean>;
   pushToServer: (nextData?: HealthData) => Promise<void>;
   updateProfile: (profile: UserProfile) => void;
   getBmi: () => number;
@@ -202,9 +207,53 @@ const HealthContext = createContext<HealthContextValue | null>(null);
 export function HealthProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<HealthData>(DEFAULT_DATA);
   const [themeMode, setThemeMode] = useState<'dark' | 'light'>('dark');
-  const [syncUrl, setSyncUrl] = useState('http://192.168.1.100:3333');
+  const [syncUrl, setSyncUrlState] = useState('http://localhost:3333');
+  const [hydrated, setHydrated] = useState(false);
 
-  const toggleTheme = () => setThemeMode((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  useEffect(() => {
+    (async () => {
+      try {
+        const [savedData, savedTheme, savedUrl] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_DATA_KEY),
+          AsyncStorage.getItem(STORAGE_THEME_KEY),
+          AsyncStorage.getItem(STORAGE_SYNC_URL_KEY),
+        ]);
+        if (savedData) {
+          const parsed = JSON.parse(savedData) as Partial<HealthData>;
+          if (parsed && parsed.profile && Array.isArray(parsed.workouts)) {
+            setData({ ...DEFAULT_DATA, ...parsed });
+          }
+        }
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          setThemeMode(savedTheme);
+        }
+        if (savedUrl) {
+          setSyncUrlState(savedUrl);
+        }
+      } catch {
+        // Fallback to defaults
+      } finally {
+        setHydrated(true);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    void AsyncStorage.setItem(STORAGE_DATA_KEY, JSON.stringify(data));
+  }, [data, hydrated]);
+
+  const setSyncUrl = (url: string) => {
+    setSyncUrlState(url);
+    void AsyncStorage.setItem(STORAGE_SYNC_URL_KEY, url);
+  };
+
+  const toggleTheme = () =>
+    setThemeMode((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      void AsyncStorage.setItem(STORAGE_THEME_KEY, next);
+      return next;
+    });
 
   const theme: ThemeTokens =
     themeMode === 'dark'
@@ -233,11 +282,17 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
           waterBtn: '#0ea5e9',
         };
 
-  const todayStr = () => new Date().toISOString().slice(0, 10);
+  const todayStr = () => {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
 
   const pushToServer = async (nextData: HealthData = data) => {
     try {
-      await fetch(`${syncUrl}/api/health-data`, {
+      await fetch(`${syncUrl.replace(/\/+$/, '')}/api/health-data`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(nextData),
@@ -247,15 +302,18 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const syncWithServer = async () => {
+  const syncWithServer = async (): Promise<boolean> => {
     try {
-      const res = await fetch(`${syncUrl}/api/health-data`);
-      if (res.ok) {
-        const remote = (await res.json()) as HealthData;
-        setData(remote);
+      const res = await fetch(`${syncUrl.replace(/\/+$/, '')}/api/health-data`);
+      if (!res.ok) return false;
+      const remote = (await res.json()) as Partial<HealthData>;
+      if (!remote || !remote.profile || !Array.isArray(remote.workouts)) {
+        return false;
       }
+      setData({ ...DEFAULT_DATA, ...remote });
+      return true;
     } catch {
-      // Ignore if offline
+      return false;
     }
   };
 
@@ -538,19 +596,37 @@ export function HealthProvider({ children }: { children: React.ReactNode }) {
       const lastSample = hrRes.records.at(-1)?.samples?.at(-1);
       const heartRateBpm = lastSample ? Math.round(lastSample.beatsPerMinute) : null;
 
-      const next: HealthData = {
-        ...data,
-        watchMetrics: {
-          steps,
-          activeCalories,
-          heartRateBpm,
-          sleepHours: data.watchMetrics?.sleepHours ?? null,
-          lastSync: new Date().toTimeString().slice(0, 5),
-          statusMsg: 'Sincronizado com Galaxy Fit3 (Health Connect)!',
+      const sleepStart = new Date();
+      sleepStart.setDate(sleepStart.getDate() - 1);
+      sleepStart.setHours(18, 0, 0, 0);
+      const sleepRes = await hc.readRecords('SleepSession', {
+        timeRangeFilter: {
+          operator: 'between' as const,
+          startTime: sleepStart.toISOString(),
+          endTime: end.toISOString(),
         },
+      });
+      const totalSleepMs = sleepRes.records.reduce((acc, r) => {
+        const s = new Date(r.startTime).getTime();
+        const e = new Date(r.endTime).getTime();
+        return acc + Math.max(0, e - s);
+      }, 0);
+      const sleepHours =
+        totalSleepMs > 0 ? Number((totalSleepMs / 3600000).toFixed(1)) : null;
+
+      const watchMetrics: WatchMetrics = {
+        steps,
+        activeCalories,
+        heartRateBpm,
+        sleepHours,
+        lastSync: new Date().toTimeString().slice(0, 5),
+        statusMsg: 'Sincronizado com Galaxy Fit3 (Health Connect)!',
       };
-      setData(next);
-      void pushToServer(next);
+      setData((prev) => {
+        const next: HealthData = { ...prev, watchMetrics };
+        void pushToServer(next);
+        return next;
+      });
     } catch {
       setData((prev) => ({
         ...prev,

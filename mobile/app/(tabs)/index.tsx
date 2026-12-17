@@ -64,15 +64,35 @@ export default function DashboardScreen() {
 
   const allExercises = data.workouts.flatMap((s) => s.exercises);
   const completedExercises = allExercises.filter((e) => e.completed);
-  const caloriesBurned = completedExercises.reduce(
+  const workoutCaloriesBurned = completedExercises.reduce(
     (acc, e) => acc + (e.estimatedCalories || 0),
     0
   );
+  const caloriesBurned = workoutCaloriesBurned + (data.watchMetrics?.activeCalories || 0);
   const remainingCalories = data.profile.dailyCalorieGoal - (caloriesConsumed - caloriesBurned);
 
   const todayWater = data.waterLogs
     .filter((w) => w.date === today)
     .reduce((acc, w) => acc + w.amountMl, 0);
+
+  const getDateStrOffset = (daysAgo: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - daysAgo);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  const sumCaloriesForRange = (startDaysAgo: number, endDaysAgo: number) => {
+    const dates = new Set<string>();
+    for (let i = endDaysAgo; i <= startDaysAgo; i++) {
+      dates.add(getDateStrOffset(i));
+    }
+    return data.meals
+      .filter((m) => dates.has(m.date))
+      .reduce((acc, m) => acc + (m.calories || 0), 0);
+  };
 
   const calorieChartData =
     period === 'Diário'
@@ -82,18 +102,18 @@ export default function DashboardScreen() {
           { label: 'Meta', value: data.profile.dailyCalorieGoal },
         ]
       : period === 'Semanal'
-      ? [
-          { label: 'Seg', value: 2100 },
-          { label: 'Ter', value: 2350 },
-          { label: 'Qua', value: 1980 },
-          { label: 'Qui', value: 2200 },
-          { label: 'Hoje', value: caloriesConsumed },
-        ]
+      ? [4, 3, 2, 1, 0].map((offset) => {
+          const ds = getDateStrOffset(offset);
+          const val = data.meals
+            .filter((m) => m.date === ds)
+            .reduce((acc, m) => acc + (m.calories || 0), 0);
+          return { label: offset === 0 ? 'Hoje' : ds.slice(5), value: val };
+        })
       : [
-          { label: 'Sem 1', value: 14800 },
-          { label: 'Sem 2', value: 15200 },
-          { label: 'Sem 3', value: 14500 },
-          { label: 'Atual', value: caloriesConsumed },
+          { label: 'Sem -3', value: sumCaloriesForRange(27, 21) },
+          { label: 'Sem -2', value: sumCaloriesForRange(20, 14) },
+          { label: 'Sem -1', value: sumCaloriesForRange(13, 7) },
+          { label: 'Atual', value: sumCaloriesForRange(6, 0) },
         ];
 
   const weightChartData = data.weightHistory.slice(-5).map((w) => ({
@@ -142,13 +162,13 @@ export default function DashboardScreen() {
             <Text style={styles.statLabel}>kcal Restantes</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={[styles.statValue, { color: '#38bdf8' }]}>
+            <Text style={[styles.statValue, { color: theme.water }]}>
               {todayWater}/{getWaterGoalMl()}
             </Text>
             <Text style={styles.statLabel}>Água (ml)</Text>
           </View>
           <View style={styles.stat}>
-            <Text style={[styles.statValue, { color: '#10b981' }]}>
+            <Text style={[styles.statValue, { color: theme.accent }]}>
               {completedExercises.length}/{allExercises.length}
             </Text>
             <Text style={styles.statLabel}>Exercícios</Text>
@@ -194,6 +214,14 @@ export default function DashboardScreen() {
           <View style={styles.stat}>
             <Text style={styles.statValue}>{data.watchMetrics?.activeCalories ?? 0}</Text>
             <Text style={styles.statLabel}>kcal Ativas</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={[styles.statValue, { color: theme.water }]}>
+              {data.watchMetrics?.sleepHours !== null && data.watchMetrics?.sleepHours !== undefined
+                ? `${data.watchMetrics.sleepHours}h`
+                : '--'}
+            </Text>
+            <Text style={styles.statLabel}>Sono</Text>
           </View>
         </View>
         <TouchableOpacity
